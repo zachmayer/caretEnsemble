@@ -17,7 +17,7 @@ jobs:
       # Audits every workflow in the repo and dependabot.yml for security
       # flaws. The action pins zizmor itself, so new rules arrive only with a
       # Dependabot bump, which merges only once they pass.
-      - uses: zizmorcore/zizmor-action@v0.8.1
+      - uses: zizmorcore/zizmor-action@v0.9.2
         with:
           min-severity: medium
           advanced-security: false
