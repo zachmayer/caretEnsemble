@@ -23,7 +23,7 @@ workflows:
         - 'r-lib/actions@v2.14.0'
     '.github/workflows/recheck.yml': []
     '.github/workflows/rhub.yaml':
-        - 'r-hub/actions@v1.8.1'
+        - 'r-hub/actions@v1.8.3'
     '.github/workflows/test-coverage.yaml':
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.1.1'
@@ -63,6 +63,11 @@ dependencies:
         commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
         owner_id: 44036562
         repo_id: 192625955
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9':
+        ref: 'v7.0.2'
+        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+        owner_id: 44036562
+        repo_id: 192625955
     'codecov/codecov-action@v7.1.1':
         ref: 'v7.1.1'
         commit: 'sha1-303a32d7a59b442fa8d48b6a1cc6825c09c847a5'
@@ -95,23 +100,23 @@ dependencies:
         commit: 'sha1-8a96df13519ee81fd526f2dfca5962811136661b'
         owner_id: 67437475
         repo_id: 404683788
-    'r-hub/actions@98261b3d7664a78c48dbe7b4190fafbfbe6d484c':
+    'r-hub/actions@f9c35f7cf9f5d9ac82fae5367ac99458a6a68cbe':
         ref: 'main'
-        commit: 'sha1-98261b3d7664a78c48dbe7b4190fafbfbe6d484c'
+        commit: 'sha1-f9c35f7cf9f5d9ac82fae5367ac99458a6a68cbe'
         owner_id: 11999939
         repo_id: 236299111
         uses:
             - 'msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e'
             - 'mxschmitt/action-tmate@35b54afac29c97fb54faba5b513f8fbd1882f113'
-    'r-hub/actions@v1.8.1':
-        ref: 'v1.8.1'
-        commit: 'sha1-02be5ffbeae2b0d553da66acded089da11a1fb8f'
+    'r-hub/actions@v1.8.3':
+        ref: 'v1.8.3'
+        commit: 'sha1-b615722f07e2d920c31552d54d350d5e60ac43f6'
         owner_id: 11999939
         repo_id: 236299111
         uses:
             - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
-            - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-            - 'r-hub/actions@98261b3d7664a78c48dbe7b4190fafbfbe6d484c'
+            - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+            - 'r-hub/actions@f9c35f7cf9f5d9ac82fae5367ac99458a6a68cbe'
             - 'r-lib/actions@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05'
     'r-lib/actions@9f58233a78a2a9fd874714be10f8bba627233339':
         ref: 'v2-branch'
