@@ -8,7 +8,7 @@ workflows:
         - 'r-lib/actions@v2.14.0'
     '.github/workflows/actionlint.yml':
         - 'actions/checkout@v7.0.1'
-        - 'raven-actions/actionlint@v2.2.0'
+        - 'raven-actions/actionlint@v2.3.0'
         - 'zizmorcore/zizmor-action@v0.8.1'
     '.github/workflows/auto-merge-dependabot.yml': []
     '.github/workflows/lint.yaml':
@@ -36,6 +36,11 @@ dependencies:
     'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae':
         ref: 'v5.0.5'
         commit: 'sha1-27d5ce7f107fe9357f9df03efb73ab90386fccae'
+        owner_id: 44036562
+        repo_id: 215566462
+    'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
+        ref: 'v6.1.0'
+        commit: 'sha1-55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         owner_id: 44036562
         repo_id: 215566462
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
@@ -137,13 +142,13 @@ dependencies:
             - 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae'
             - 'quarto-dev/quarto-actions@8a96df13519ee81fd526f2dfca5962811136661b'
             - 'r-lib/actions@9f58233a78a2a9fd874714be10f8bba627233339'
-    'raven-actions/actionlint@v2.2.0':
-        ref: 'v2.2.0'
-        commit: 'sha1-3d39aea434753780c3b3d4a1a31c854b4dbf49d7'
+    'raven-actions/actionlint@v2.3.0':
+        ref: 'v2.3.0'
+        commit: 'sha1-b2c081142d48083ced1b35912160cab58b91b816'
         owner_id: 132849748
         repo_id: 634710241
         uses:
-            - 'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae'
+            - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
             - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
     'zizmorcore/zizmor-action@v0.8.1':
         ref: 'v0.8.1'
