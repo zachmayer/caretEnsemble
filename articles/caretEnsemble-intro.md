@@ -102,9 +102,9 @@ print(summary(model_list_big))
 #> Model accuracy:
 #>    model_name metric     value         sd
 #>        <char> <char>     <num>      <num>
-#> 1:         rf    ROC 0.9233333 0.03092727
-#> 2:         rf    ROC 0.8573319 0.06415653
-#> 3:       nnet    ROC 0.8746849 0.04153548
+#> 1:        rf1    ROC 0.9233333 0.03092727
+#> 2:        rf2    ROC 0.8573319 0.06415653
+#> 3:         nn    ROC 0.8746849 0.04153548
 #> 4:     glmnet    ROC 0.8589216 0.03577354
 #> 5:      rpart    ROC 0.7144048 0.12164189
 ```

@@ -98,6 +98,5 @@ models <- caretList(
 #> Warning: There were missing values in resampled performance measures.
 meta_model <- caretStack(models, method = "lm")
 RMSE(predict(meta_model, iris[101:150, 1:2]), iris[101:150, 3])
-#> Warning: argument is not numeric or logical: returning NA
-#> [1] NA
+#> [1] 0.936424
 ```
