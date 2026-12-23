@@ -231,6 +231,30 @@ testthat::test_that("plot.caretList and summary.caretList work", {
   }
 })
 
+testthat::test_that("summary and plot use the names given in tuneList", {
+  set.seed(42L)
+
+  # Two models with the same method can only be told apart by name
+  models <- caretList(
+    Sepal.Length ~ Sepal.Width, iris,
+    methodList = "lm",
+    tuneList = list(
+      raw = caretModelSpec("glm"),
+      scaled = caretModelSpec("glm", preProcess = "scale")
+    )
+  )
+  ens <- caretEnsemble(models)
+
+  model_names <- c("raw", "scaled", "lm")
+  testthat::expect_identical(summary(models)$results$model_name, model_names)
+  testthat::expect_identical(plot(models)$data$model_name, model_names)
+  testthat::expect_identical(summary(ens)$results$model_name, c("ensemble", model_names))
+  testthat::expect_identical(plot(ens)$data$model_name, c("ensemble", model_names))
+
+  # A list without names falls back to the methods
+  testthat::expect_identical(extractMetric(unname(models))$model_name, c("glm", "glm", "lm"))
+})
+
 # Test combined regression, binary, multiclass models
 testthat::test_that("caretList supports combined regression, binary, multiclass", {
   set.seed(42L)

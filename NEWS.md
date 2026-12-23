@@ -1,5 +1,8 @@
 # caretEnsemble (development version)
 
+## Bug Fixes
+- `summary`, `plot`, `autoplot`, and `extractMetric` now label each model with its name in the `caretList` (e.g. the names given in `tuneList`), rather than its caret method (#443).
+
 # NEWS
 
 # caretEnsemble 4.0.2

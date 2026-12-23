@@ -503,6 +503,10 @@ extractCaretTarget.formula <- function(form, data, ...) {
 extractMetric.caretList <- function(x, ...) {
   metrics <- lapply(x, extractMetric.train, ...)
   metrics <- data.table::rbindlist(metrics, use.names = TRUE, fill = TRUE)
+
+  # Use the names from the list, since several models can share a method
+  if (!is.null(names(x))) data.table::set(metrics, j = "model_name", value = names(x))
+
   metrics
 }
 
