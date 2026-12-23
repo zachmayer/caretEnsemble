@@ -448,8 +448,9 @@ extractMetric.caretStack <- function(x, ...) {
   ensemble_metrics <- extractMetric.train(x$ens_model, ...)
   individual_metrics <- extractMetric.caretList(x$models, ...)
 
-  # Update model_name for ensemble
-  data.table::set(ensemble_metrics, j = "model_name", value = "ensemble")
+  # Update model_name for ensemble, keeping it distinct from a model named "ensemble"
+  model_names <- make.unique(c(individual_metrics[["model_name"]], "ensemble"))
+  data.table::set(ensemble_metrics, j = "model_name", value = model_names[length(model_names)])
 
   # Combine metrics
   all_metrics <- rbind(ensemble_metrics, individual_metrics)

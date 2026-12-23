@@ -50,6 +50,11 @@ testthat::test_that("add_cross_group_stats splits correctly and adds stats", {
   imp_list_mean <- add_cross_group_stats(imp_dt, colnames(X.class), stat_type = "mean")
   testthat::expect_true(any(imp_list_mean$imp_original$is_stat))
   testthat::expect_true(any(imp_list_mean$imp_new$is_stat))
+
+  # Case with stat_type = "sum": each group ends with the total of the other
+  imp_list_sum <- add_cross_group_stats(imp_dt, colnames(X.class), stat_type = "sum")
+  testthat::expect_identical(utils::tail(imp_list_sum$imp_original$weight, 1L), sum(imp_list$imp_new$weight))
+  testthat::expect_identical(utils::tail(imp_list_sum$imp_new$weight, 1L), sum(imp_list$imp_original$weight))
 })
 
 testthat::test_that("plot_group returns ggplot object with correct title", {
