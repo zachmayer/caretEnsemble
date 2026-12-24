@@ -5,7 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/R-CMD-check.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'r-lib/actions@v2.14.0'
+        - 'r-lib/actions@v2.14.1'
     '.github/workflows/actionlint.yml':
         - 'actions/checkout@v7.0.1'
         - 'raven-actions/actionlint@v2.2.0'
@@ -13,24 +13,24 @@ workflows:
     '.github/workflows/auto-merge-dependabot.yml': []
     '.github/workflows/lint.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'r-lib/actions@v2.14.0'
+        - 'r-lib/actions@v2.14.1'
     '.github/workflows/monthly.yml':
         - 'actions/checkout@v7.0.1'
-        - 'r-lib/actions@v2.14.0'
+        - 'r-lib/actions@v2.14.1'
     '.github/workflows/pkgdown.yaml':
         - 'actions/checkout@v7.0.1'
         - 'jamesives/github-pages-deploy-action@v4.9.0'
-        - 'r-lib/actions@v2.14.0'
+        - 'r-lib/actions@v2.14.1'
     '.github/workflows/recheck.yml': []
     '.github/workflows/rhub.yaml':
         - 'r-hub/actions@v1.8.1'
     '.github/workflows/test-coverage.yaml':
         - 'actions/checkout@v7.0.1'
         - 'codecov/codecov-action@v7.1.1'
-        - 'r-lib/actions@v2.14.0'
+        - 'r-lib/actions@v2.14.1'
     '.github/workflows/tests.yaml':
         - 'actions/checkout@v7.0.1'
-        - 'r-lib/actions@v2.14.0'
+        - 'r-lib/actions@v2.14.1'
     '.github/workflows/verify-lockfile.yaml': []
 dependencies:
     'actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae':
@@ -128,9 +128,9 @@ dependencies:
             - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
             - 'quarto-dev/quarto-actions@8a96df13519ee81fd526f2dfca5962811136661b'
             - 'r-lib/actions@9f58233a78a2a9fd874714be10f8bba627233339'
-    'r-lib/actions@v2.14.0':
-        ref: 'v2.14.0'
-        commit: 'sha1-f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05'
+    'r-lib/actions@v2.14.1':
+        ref: 'v2.14.1'
+        commit: 'sha1-1e03434f9fdf4224c0fdecbfa86c12cc9505979a'
         owner_id: 22618716
         repo_id: 214215524
         uses:
