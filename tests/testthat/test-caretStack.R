@@ -509,3 +509,37 @@ testthat::test_that("caretList handles aggregate_resamples correctly", {
   testthat::expect_identical(ncol(pred_agg), 2L)
   testthat::expect_identical(ncol(pred_no_agg), 2L)
 })
+
+testthat::test_that("caretStack keeps one outcome per unaggregated prediction", {
+  set.seed(42L)
+  y <- iris$Petal.Width
+  models <- caretList(
+    iris[1L:3L], y, methodList = "lm", aggregate_resamples = FALSE,
+    trControl = caret::trainControl(method = "repeatedcv", number = 3L, repeats = 2L)
+  )
+  stack <- caretStack(models, method = "lm", aggregate_resamples = FALSE)
+  testthat::expect_identical(extractBestPreds(stack$ens_model)$obs, rep(y, each = 2L))
+})
+
+testthat::test_that("prediction keeps the name of a single original feature", {
+  set.seed(42L)
+  x <- iris[1L:3L]
+  y <- iris$Petal.Width
+  models <- caretList(x[1L:2L], y, methodList = "lm")
+  stack <- caretStack(models, x, y, method = "lm", original_features = "Petal.Length")
+  inputs <- cbind(predict(models, x), x["Petal.Length"])
+  expected <- unname(predict(stack$ens_model, inputs))
+  for (dat in list(x, as.matrix(x), data.table::as.data.table(x))) {
+    testthat::expect_identical(predict(stack, dat)$pred, expected)
+  }
+})
+
+testthat::test_that("prediction bounds use both tails of the normal distribution", {
+  set.seed(42L)
+  imp <- caret::varImp(ens.reg, newdata = X.reg)
+  spread <- apply(predict(models.reg, X.reg), 1L, wtd.sd, w = imp)
+  set.seed(42L)
+  p <- predict(ens.reg, X.reg, se = TRUE, level = 0.95)
+  testthat::expect_equal(p$upr - p$pred, stats::qnorm(0.975) * spread, tolerance = 1e-10)
+  testthat::expect_equal(p$pred - p$lwr, stats::qnorm(0.975) * spread, tolerance = 1e-10)
+})

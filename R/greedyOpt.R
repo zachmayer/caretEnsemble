@@ -174,6 +174,7 @@ greedyMSE_caret <- function() {
       data.frame(max_iter = as.integer(floor(seq.int(100L, 250L, length.out = len))))
     },
     fit = function(x, y, wts, param, lev, last, classProbs, ...) {
+      if (!is.null(wts)) stop("greedyMSE does not support case weights.", call. = FALSE)
       greedyMSE(X = x, Y = y, max_iter = param$max_iter)
     },
     predict = function(modelFit, newdata, submodels = NULL) {

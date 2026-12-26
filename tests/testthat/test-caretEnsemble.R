@@ -279,3 +279,10 @@ testthat::test_that("We can train and ensemble models with custom tuning lists",
   custom_ensemble <- caretEnsemble(custom_list)
   testthat::expect_is(custom_ensemble, "caretEnsemble")
 })
+
+testthat::test_that("the greedy optimizer rejects unsupported case weights", {
+  testthat::expect_error(
+    caretEnsemble(models.reg, weights = seq_along(Y.reg), trControl = caret::trainControl(method = "none")),
+    "case weights"
+  )
+})

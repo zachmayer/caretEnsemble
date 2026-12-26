@@ -68,6 +68,8 @@ caretList <- function(
   }
   if (is.null(trControl)) {
     trControl <- defaultControl(target, is_class = is_class, is_binary = is_binary)
+  } else if (is.null(trControl$index)) {
+    trControl$index <- resampleIndex(target, trControl)
   }
 
   # ALWAYS save class probs
@@ -195,8 +197,8 @@ predict.caretList <- function(
 #' @description Unlike caret::trainControl, this function defaults to 5 fold CV.
 #' CV is good for stacking, as every observation is in the test set exactly once.
 #' We use 5 instead of 10 to save compute time, as caretList is for fitting many
-#' models. We also construct explicit fold indexes and return the stacked predictions,
-#' which are needed for stacking. For classification models we return class probabilities.
+#' models. We construct shared indexes for CV, repeated CV and bootstrap sampling.
+#' For other methods, caret generates the indexes. For classification models we return class probabilities.
 #' @param target the target variable.
 #' @param method the method to use for trainControl.
 #' @param number the number of folds to use.
@@ -211,12 +213,12 @@ defaultControl <- function(
   method = "cv",
   number = 5L,
   savePredictions = "final",
-  index = caret::createFolds(target, k = number, list = TRUE, returnTrain = TRUE),
+  index = NULL,
   is_class = is.factor(target) || is.character(target),
   is_binary = length(unique(target)) == 2L,
   ...) {
   stopifnot(savePredictions %in% c("final", "all"))
-  caret::trainControl(
+  control <- caret::trainControl(
     method = method,
     number = number,
     index = index,
@@ -225,6 +227,17 @@ defaultControl <- function(
     summaryFunction = ifelse(is_class && is_binary, caret::twoClassSummary, caret::defaultSummary),
     returnData = FALSE,
     ...
+  )
+  if (missing(index)) control$index <- resampleIndex(target, control)
+  control
+}
+
+resampleIndex <- function(target, control) {
+  switch(tolower(control$method),
+    cv = caret::createFolds(target, k = control$number, returnTrain = TRUE),
+    repeatedcv = caret::createMultiFolds(target, k = control$number, times = control$repeats),
+    boot = caret::createResample(target, times = control$number),
+    NULL
   )
 }
 
@@ -488,7 +501,11 @@ extractCaretTarget.default <- function(x, y, ...) {
 #' @exportS3Method extractCaretTarget formula
 #' @keywords internal
 extractCaretTarget.formula <- function(form, data, ...) {
-  y <- stats::model.response(stats::model.frame(form, data))
+  # Use the same rows as train.formula when constructing folds.
+  dots <- list(...)
+  rows <- dots[intersect(names(dots), c("subset", "na.action", "weights"))]
+  model_frame <- do.call(stats::model.frame, c(list(formula = form, data = data), rows))
+  y <- stats::model.response(model_frame)
   names(y) <- NULL
   y
 }
