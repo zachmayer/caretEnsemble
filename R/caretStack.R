@@ -94,10 +94,7 @@ caretStack <- function(
   # Choose the target
   obs <- new_y
   if (is.null(obs)) {
-    obs <- data.table::data.table(all.models[[1L]]$pred)
-    data.table::setorderv(obs, "rowIndex")
-    obs <- obs[, list(obs = obs[1L]), by = "rowIndex"]
-    obs <- obs[["obs"]]
+    obs <- extractBestPreds(all.models[[1L]], aggregate_resamples)[["obs"]]
   }
   stopifnot(nrow(preds) == length(obs))
 
@@ -204,7 +201,8 @@ predict.caretStack <- function(
       aggregate_resamples = aggregate_resamples
     )
     if (!is.null(object$original_features)) {
-      sub_model_preds <- cbind(sub_model_preds, newdata[, object$original_features])
+      newdata <- data.table::as.data.table(newdata)
+      sub_model_preds <- cbind(sub_model_preds, newdata[, object$original_features, with = FALSE])
     }
   }
 
@@ -228,7 +226,7 @@ predict.caretStack <- function(
     imp <- varImp(object, newdata = newdata, normalize = TRUE)
     std_error <- as.matrix(sub_model_preds[, names(imp), with = FALSE])
     std_error <- apply(std_error, 1L, wtd.sd, w = imp, na.rm = TRUE)
-    std_error <- stats::qnorm(level) * std_error
+    std_error <- stats::qnorm((1.0 + level) / 2.0) * std_error
     meta_preds <- if (ncol(meta_preds) == 1L) meta_preds[[1L]] else meta_preds
     out <- data.table::data.table(
       pred = meta_preds,

@@ -25,6 +25,11 @@ caretPredict <- function(object, newdata = NULL, excluded_class_id = 1L, aggrega
 
     # Otherwise, predict on newdata
   } else {
+    # Some caret models use column position even when the predictors are named.
+    features <- names(object[["ptype"]])
+    if (!inherits(object, "train.formula") && !is.null(features) && all(features %in% names(newdata))) {
+      newdata <- newdata[, features, with = FALSE]
+    }
     if (any(object[["modelInfo"]][["library"]] %in% c("neuralnet", "klaR"))) {
       newdata <- as.matrix(newdata) # I hate some of these packages
     }
@@ -90,6 +95,8 @@ caretTrain <- function(local_args, global_args, continue_on_fail = FALSE, trim =
   # I think my handling here is correct (update globals with locals, which allows locals be partial)
   # but it would be nice to have some tests
   model_args <- utils::modifyList(global_args, local_args)
+  # train.formula inspects na.action before evaluating the call.
+  if (is.function(model_args$na.action)) model_args$na.action <- call("quote", model_args$na.action)
 
   # Fit
   if (continue_on_fail) {
@@ -102,7 +109,7 @@ caretTrain <- function(local_args, global_args, continue_on_fail = FALSE, trim =
   }
 
   # Only save stacked predictions for the best model
-  if ("pred" %in% names(model)) {
+  if (NROW(model[["pred"]]) > 0L) {
     model[["pred"]] <- extractBestPreds(model, aggregate_resamples = aggregate_resamples)
   }
 
@@ -155,7 +162,7 @@ aggregate_mean_or_first <- function(x) {
 #' @keywords internal
 extractBestPreds <- function(x, aggregate_resamples = TRUE) {
   stopifnot(is.logical(aggregate_resamples), length(aggregate_resamples) == 1L, methods::is(x, "train"))
-  if (is.null(x[["pred"]])) {
+  if (NROW(x[["pred"]]) == 0L) {
     stop("No predictions saved during training. Please set savePredictions = 'final' in trainControl", call. = FALSE)
   }
   stopifnot(methods::is(x$pred, "data.frame"))

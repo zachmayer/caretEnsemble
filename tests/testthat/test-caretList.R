@@ -352,3 +352,52 @@ testthat::test_that("caretList supports models that return an array or matrix", 
   testthat::expect_identical(ncol(pred_stack), length(model_names))
   testthat::expect_true(all(unlist(lapply(pred_stack, is.finite))))
 })
+
+testthat::test_that("defaultControl uses the requested resampling method", {
+  set.seed(42L)
+  y <- iris$Petal.Width
+  repeated <- defaultControl(y, method = "repeatedcv", number = 3L, repeats = 2L)
+  testthat::expect_length(repeated$index, 6L)
+  boot <- defaultControl(y, method = "boot", number = 3L)
+  testthat::expect_true(all(lengths(boot$index) == length(y)))
+  testthat::expect_true(all(vapply(boot$index, anyDuplicated, integer(1L)) > 0L))
+  testthat::expect_null(defaultControl(y, method = "LOOCV")$index)
+  testthat::expect_identical(defaultControl(y, index = repeated$index)$index, repeated$index)
+})
+
+testthat::test_that("caretList draws shared folds for a control without indices", {
+  set.seed(42L)
+  models <- caretList(
+    iris[1L:3L], iris$Petal.Width, methodList = c("lm", "glm"),
+    trControl = caret::trainControl(method = "repeatedcv", number = 3L, repeats = 2L),
+    trim = FALSE
+  )
+  testthat::expect_identical(models$lm$control$index, models$glm$control$index)
+})
+
+testthat::test_that("caretList can predict on new data without resampling", {
+  x <- iris[1L:3L]
+  models <- caretList(x, iris$Petal.Width, methodList = "lm", trControl = caret::trainControl(method = "none"))
+  testthat::expect_identical(predict(models, x)$lm, unname(predict(models$lm, x)))
+  testthat::expect_error(predict(models), "No predictions saved")
+})
+
+testthat::test_that("formula folds use the rows retained for training", {
+  set.seed(42L)
+  dat <- iris[1L:4L]
+  dat$Sepal.Length[1L:8L] <- NA
+  models <- caretList(
+    Petal.Width ~ ., dat, methodList = "lm", na.action = "na.pass",
+    preProcess = "medianImpute", aggregate_resamples = FALSE
+  )
+  testthat::expect_identical(models$lm$pred$rowIndex, seq_len(nrow(dat)))
+  subset_fit <- caretList(Petal.Width ~ ., dat, subset = 1L:100L, na.action = stats::na.omit, methodList = "lm")
+  testthat::expect_identical(subset_fit$lm$pred$obs, dat$Petal.Width[9L:100L])
+})
+
+testthat::test_that("named predictors can arrive in a different order", {
+  set.seed(42L)
+  x <- iris[1L:3L]
+  models <- caretList(x, iris$Petal.Width, methodList = "knn", tuneLength = 1L)
+  testthat::expect_identical(predict(models, x[3L:1L]), predict(models, x))
+})
