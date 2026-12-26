@@ -48,6 +48,20 @@
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
 <ul><li>
+<code><a href="../reference/defaultControl.html">defaultControl()</a></code> no longer forces ordinary CV for other resampling methods. Without explicit indexes, <code><a href="../reference/caretList.html">caretList()</a></code> now shares CV, repeated CV and bootstrap samples across models. Both changes can affect fitted models and scores.</li>
+<li>
+<code><a href="../reference/caretList.html">caretList()</a></code> now supports prediction on new data with <code>method = "none"</code> in the training control.</li>
+<li>Formula fits now use the same <code>subset</code> and <code>na.action</code> for folds and training. This can change results when imputing missing values.</li>
+<li>
+<code><a href="../reference/caretStack.html">caretStack()</a></code> and <code><a href="../reference/caretEnsemble.html">caretEnsemble()</a></code> now keep the outcome for each repeated prediction with <code>aggregate_resamples = FALSE</code>.</li>
+<li>
+<code><a href="../reference/predict.caretList.html">predict.caretList()</a></code> now uses training column order for named predictors. Predictions can change for reordered columns with models such as <code>knn</code> and <code>glmnet</code>.</li>
+<li>
+<code><a href="../reference/predict.caretStack.html">predict.caretStack()</a></code> now preserves the column name when using a single original feature.</li>
+<li>
+<code><a href="../reference/caretEnsemble.html">caretEnsemble()</a></code> now rejects case weights. Previously the greedy optimizer silently ignored them.</li>
+<li>With <code>se = TRUE</code>, <code><a href="../reference/predict.caretStack.html">predict.caretStack()</a></code> now uses a two-sided normal multiplier. At the default level of 0.95, disagreement bounds widen from 1.645 to 1.96 standard deviations on either side.</li>
+<li>
 <code>summary</code>, <code>plot</code>, <code>autoplot</code>, and <code>extractMetric</code> now label each model with its name in the <code>caretList</code> (e.g. the names given in <code>tuneList</code>), rather than its caret method (<a href="https://github.com/zachmayer/caretEnsemble/issues/443" class="external-link">#443</a>).</li>
 </ul></div>
 </div>

@@ -4,6 +4,35 @@
 
 ### Bug Fixes
 
+- [`defaultControl()`](http://zachmayer.github.io/caretEnsemble/reference/defaultControl.md)
+  no longer forces ordinary CV for other resampling methods. Without
+  explicit indexes,
+  [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md)
+  now shares CV, repeated CV and bootstrap samples across models. Both
+  changes can affect fitted models and scores.
+- [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md)
+  now supports prediction on new data with `method = "none"` in the
+  training control.
+- Formula fits now use the same `subset` and `na.action` for folds and
+  training. This can change results when imputing missing values.
+- [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
+  and
+  [`caretEnsemble()`](http://zachmayer.github.io/caretEnsemble/reference/caretEnsemble.md)
+  now keep the outcome for each repeated prediction with
+  `aggregate_resamples = FALSE`.
+- [`predict.caretList()`](http://zachmayer.github.io/caretEnsemble/reference/predict.caretList.md)
+  now uses training column order for named predictors. Predictions can
+  change for reordered columns with models such as `knn` and `glmnet`.
+- [`predict.caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/predict.caretStack.md)
+  now preserves the column name when using a single original feature.
+- [`caretEnsemble()`](http://zachmayer.github.io/caretEnsemble/reference/caretEnsemble.md)
+  now rejects case weights. Previously the greedy optimizer silently
+  ignored them.
+- With `se = TRUE`,
+  [`predict.caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/predict.caretStack.md)
+  now uses a two-sided normal multiplier. At the default level of 0.95,
+  disagreement bounds widen from 1.645 to 1.96 standard deviations on
+  either side.
 - `summary`, `plot`, `autoplot`, and `extractMetric` now label each
   model with its name in the `caretList` (e.g. the names given in
   `tuneList`), rather than its caret method

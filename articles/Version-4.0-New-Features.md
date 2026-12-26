@@ -189,22 +189,22 @@ print(flex_ens)
 #> 
 #> No pre-processing
 #> Resampling: Cross-Validated (5 fold) 
-#> Summary of sample sizes: 120, 121, 120, 119, 120 
+#> Summary of sample sizes: 119, 121, 120, 120, 120 
 #> Resampling results:
 #> 
 #>   RMSE       Rsquared   MAE      
-#>   0.3213821  0.8504616  0.2652383
+#>   0.3218232  0.8459029  0.2658876
 #> 
 #> Tuning parameter 'max_iter' was held constant at a value of 100
 #> 
 #> Final model:
 #> Greedy MSE
-#> RMSE:  0.3204963 
+#> RMSE:  0.3202781 
 #> Weights:
 #>          [,1]
-#> rpart    0.00
-#> rf       0.51
-#> glm_boot 0.49
+#> rpart     0.0
+#> rf        0.5
+#> glm_boot  0.5
 ```
 
 ## Mixed Model Types
@@ -238,19 +238,19 @@ print(mixed_ens)
 #> Resampling results:
 #> 
 #>   Accuracy   Kappa
-#>   0.9466667  0.92 
+#>   0.9533333  0.93 
 #> 
 #> Tuning parameter 'max_iter' was held constant at a value of 100
 #> 
 #> Final model:
 #> Greedy MSE
-#> RMSE:  0.1520195 
+#> RMSE:  0.1512106 
 #> Weights:
 #>                  setosa versicolor virginica
 #> class_setosa          1       0.01      0.00
-#> class_versicolor      0       0.97      0.01
+#> class_versicolor      0       0.97      0.03
 #> class_virginica       0       0.02      0.00
-#> reg                   0       0.00      0.99
+#> reg                   0       0.00      0.97
 ```
 
 ## Transfer Learning
@@ -284,25 +284,25 @@ print(transfer_ens)
 #> 
 #> No pre-processing
 #> Resampling: Cross-Validated (5 fold) 
-#> Summary of sample sizes: 39, 41, 40, 40, 40 
+#> Summary of sample sizes: 40, 40, 40, 40, 40 
 #> Resampling results:
 #> 
-#>   Accuracy  Kappa    
-#>   0.96      0.9398462
+#>   Accuracy  Kappa  
+#>   0.96      0.93938
 #> 
 #> Tuning parameter 'max_iter' was held constant at a value of 100
 #> 
 #> Final model:
 #> Greedy MSE
-#> RMSE:  0.1090264 
+#> RMSE:  0.1332525 
 #> Weights:
 #>                  setosa versicolor virginica
-#> rpart_setosa          1       0.00         0
-#> rpart_versicolor      0       0.00         0
-#> rpart_virginica       0       0.00         0
-#> rf_setosa             0       0.01         0
-#> rf_versicolor         0       0.99         0
-#> rf_virginica          0       0.00         1
+#> rpart_setosa          1       0.00      0.03
+#> rpart_versicolor      0       0.00      0.00
+#> rpart_virginica       0       0.01      0.00
+#> rf_setosa             0       0.00      0.00
+#> rf_versicolor         0       0.99      0.00
+#> rf_virginica          0       0.00      0.97
 ```
 
 We can also predict on new data:
@@ -315,12 +315,12 @@ knitr::kable(preds, format = "markdown")
 
 |    setosa | versicolor | virginica |
 |----------:|-----------:|----------:|
-| 0.9900990 |  0.0099010 |         0 |
-| 0.9900990 |  0.0099010 |         0 |
-| 0.9900990 |  0.0099010 |         0 |
-| 0.9881814 |  0.0118186 |         0 |
-| 0.9900990 |  0.0099010 |         0 |
-| 0.9900990 |  0.0099010 |         0 |
+| 0.9708738 |          0 | 0.0291262 |
+| 0.9708738 |          0 | 0.0291262 |
+| 0.9708738 |          0 | 0.0291262 |
+| 0.9708738 |          0 | 0.0291262 |
+| 0.9708738 |          0 | 0.0291262 |
+| 0.9708738 |          0 | 0.0291262 |
 
 ## Permutation Importance
 
@@ -332,9 +332,9 @@ in caretLists and caretStacks:
 importance <- caret::varImp(transfer_ens)  # nolint: namespace_linter. Not attached in vignettes.
 print(round(importance, 2L))
 #>     rpart_setosa rpart_versicolor  rpart_virginica        rf_setosa 
-#>             0.36             0.00             0.00             0.00 
+#>             0.31             0.00             0.00             0.00 
 #>    rf_versicolor     rf_virginica 
-#>             0.32             0.31
+#>             0.32             0.37
 ```
 
 Note that the ensemble uses rpart to classify the easy class (setosa)

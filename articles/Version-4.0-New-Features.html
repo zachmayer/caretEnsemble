@@ -68,7 +68,7 @@
                         <h4 data-toc-skip class="author">Zach
 Deane-Mayer</h4>
             
-            <h4 data-toc-skip class="date">2026-12-23</h4>
+            <h4 data-toc-skip class="date">2026-12-26</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/zachmayer/caretEnsemble/blob/main/vignettes/Version-4.0-New-Features.Rmd" class="external-link"><code>vignettes/Version-4.0-New-Features.Rmd</code></a></small>
       <div class="d-none name"><code>Version-4.0-New-Features.Rmd</code></div>
@@ -238,22 +238,22 @@ probability estimates for classification models.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; No pre-processing</span></span>
 <span><span class="co">#&gt; Resampling: Cross-Validated (5 fold) </span></span>
-<span><span class="co">#&gt; Summary of sample sizes: 120, 121, 120, 119, 120 </span></span>
+<span><span class="co">#&gt; Summary of sample sizes: 119, 121, 120, 120, 120 </span></span>
 <span><span class="co">#&gt; Resampling results:</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   RMSE       Rsquared   MAE      </span></span>
-<span><span class="co">#&gt;   0.3213821  0.8504616  0.2652383</span></span>
+<span><span class="co">#&gt;   0.3218232  0.8459029  0.2658876</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Tuning parameter 'max_iter' was held constant at a value of 100</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Final model:</span></span>
 <span><span class="co">#&gt; Greedy MSE</span></span>
-<span><span class="co">#&gt; RMSE:  0.3204963 </span></span>
+<span><span class="co">#&gt; RMSE:  0.3202781 </span></span>
 <span><span class="co">#&gt; Weights:</span></span>
 <span><span class="co">#&gt;          [,1]</span></span>
-<span><span class="co">#&gt; rpart    0.00</span></span>
-<span><span class="co">#&gt; rf       0.51</span></span>
-<span><span class="co">#&gt; glm_boot 0.49</span></span></code></pre></div>
+<span><span class="co">#&gt; rpart     0.0</span></span>
+<span><span class="co">#&gt; rf        0.5</span></span>
+<span><span class="co">#&gt; glm_boot  0.5</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="mixed-model-types">Mixed Model Types<a class="anchor" aria-label="anchor" href="#mixed-model-types"></a>
@@ -285,19 +285,19 @@ and regression models:</p>
 <span><span class="co">#&gt; Resampling results:</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Accuracy   Kappa</span></span>
-<span><span class="co">#&gt;   0.9466667  0.92 </span></span>
+<span><span class="co">#&gt;   0.9533333  0.93 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Tuning parameter 'max_iter' was held constant at a value of 100</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Final model:</span></span>
 <span><span class="co">#&gt; Greedy MSE</span></span>
-<span><span class="co">#&gt; RMSE:  0.1520195 </span></span>
+<span><span class="co">#&gt; RMSE:  0.1512106 </span></span>
 <span><span class="co">#&gt; Weights:</span></span>
 <span><span class="co">#&gt;                  setosa versicolor virginica</span></span>
 <span><span class="co">#&gt; class_setosa          1       0.01      0.00</span></span>
-<span><span class="co">#&gt; class_versicolor      0       0.97      0.01</span></span>
+<span><span class="co">#&gt; class_versicolor      0       0.97      0.03</span></span>
 <span><span class="co">#&gt; class_virginica       0       0.02      0.00</span></span>
-<span><span class="co">#&gt; reg                   0       0.00      0.99</span></span></code></pre></div>
+<span><span class="co">#&gt; reg                   0       0.00      0.97</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="transfer-learning">Transfer Learning<a class="anchor" aria-label="anchor" href="#transfer-learning"></a>
@@ -329,25 +329,25 @@ trained on different datasets:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; No pre-processing</span></span>
 <span><span class="co">#&gt; Resampling: Cross-Validated (5 fold) </span></span>
-<span><span class="co">#&gt; Summary of sample sizes: 39, 41, 40, 40, 40 </span></span>
+<span><span class="co">#&gt; Summary of sample sizes: 40, 40, 40, 40, 40 </span></span>
 <span><span class="co">#&gt; Resampling results:</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   Accuracy  Kappa    </span></span>
-<span><span class="co">#&gt;   0.96      0.9398462</span></span>
+<span><span class="co">#&gt;   Accuracy  Kappa  </span></span>
+<span><span class="co">#&gt;   0.96      0.93938</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Tuning parameter 'max_iter' was held constant at a value of 100</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Final model:</span></span>
 <span><span class="co">#&gt; Greedy MSE</span></span>
-<span><span class="co">#&gt; RMSE:  0.1090264 </span></span>
+<span><span class="co">#&gt; RMSE:  0.1332525 </span></span>
 <span><span class="co">#&gt; Weights:</span></span>
 <span><span class="co">#&gt;                  setosa versicolor virginica</span></span>
-<span><span class="co">#&gt; rpart_setosa          1       0.00         0</span></span>
-<span><span class="co">#&gt; rpart_versicolor      0       0.00         0</span></span>
-<span><span class="co">#&gt; rpart_virginica       0       0.00         0</span></span>
-<span><span class="co">#&gt; rf_setosa             0       0.01         0</span></span>
-<span><span class="co">#&gt; rf_versicolor         0       0.99         0</span></span>
-<span><span class="co">#&gt; rf_virginica          0       0.00         1</span></span></code></pre></div>
+<span><span class="co">#&gt; rpart_setosa          1       0.00      0.03</span></span>
+<span><span class="co">#&gt; rpart_versicolor      0       0.00      0.00</span></span>
+<span><span class="co">#&gt; rpart_virginica       0       0.01      0.00</span></span>
+<span><span class="co">#&gt; rf_setosa             0       0.00      0.00</span></span>
+<span><span class="co">#&gt; rf_versicolor         0       0.99      0.00</span></span>
+<span><span class="co">#&gt; rf_virginica          0       0.00      0.97</span></span></code></pre></div>
 <p>We can also predict on new data:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">preds</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">transfer_ens</span>, newdata <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">new_data</span><span class="op">)</span><span class="op">)</span></span>
@@ -360,34 +360,34 @@ trained on different datasets:</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="right">0.9900990</td>
-<td align="right">0.0099010</td>
+<td align="right">0.9708738</td>
 <td align="right">0</td>
+<td align="right">0.0291262</td>
 </tr>
 <tr class="even">
-<td align="right">0.9900990</td>
-<td align="right">0.0099010</td>
+<td align="right">0.9708738</td>
 <td align="right">0</td>
+<td align="right">0.0291262</td>
 </tr>
 <tr class="odd">
-<td align="right">0.9900990</td>
-<td align="right">0.0099010</td>
+<td align="right">0.9708738</td>
 <td align="right">0</td>
+<td align="right">0.0291262</td>
 </tr>
 <tr class="even">
-<td align="right">0.9881814</td>
-<td align="right">0.0118186</td>
+<td align="right">0.9708738</td>
 <td align="right">0</td>
+<td align="right">0.0291262</td>
 </tr>
 <tr class="odd">
-<td align="right">0.9900990</td>
-<td align="right">0.0099010</td>
+<td align="right">0.9708738</td>
 <td align="right">0</td>
+<td align="right">0.0291262</td>
 </tr>
 <tr class="even">
-<td align="right">0.9900990</td>
-<td align="right">0.0099010</td>
+<td align="right">0.9708738</td>
 <td align="right">0</td>
+<td align="right">0.0291262</td>
 </tr>
 </tbody>
 </table>
@@ -401,9 +401,9 @@ importance in caretLists and caretStacks:</p>
 <code class="sourceCode R"><span><span class="va">importance</span> <span class="op">&lt;-</span> <span class="fu">caret</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/caret/man/varImp.html" class="external-link">varImp</a></span><span class="op">(</span><span class="va">transfer_ens</span><span class="op">)</span>  <span class="co"># nolint: namespace_linter. Not attached in vignettes.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">importance</span>, <span class="fl">2L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     rpart_setosa rpart_versicolor  rpart_virginica        rf_setosa </span></span>
-<span><span class="co">#&gt;             0.36             0.00             0.00             0.00 </span></span>
+<span><span class="co">#&gt;             0.31             0.00             0.00             0.00 </span></span>
 <span><span class="co">#&gt;    rf_versicolor     rf_virginica </span></span>
-<span><span class="co">#&gt;             0.32             0.31</span></span></code></pre></div>
+<span><span class="co">#&gt;             0.32             0.37</span></span></code></pre></div>
 <p>Note that the ensemble uses rpart to classify the easy class (setosa)
 and then uses the rf to distinguish between the 2 more difficult
 classes.</p>
