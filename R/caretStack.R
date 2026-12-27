@@ -137,7 +137,8 @@ caretStack <- function(
 #' @param se logical, should prediction errors be produced? Default is false. They show how much the models
 #' disagree about each class, or about the outcome for regression: the weighted standard deviation of their predictions,
 #' scaled to \code{level}. They are not prediction intervals: at a \code{level} of 0.95, they need not cover 95\% of the
-#' outcomes. Each model's weight is its importance on \code{newdata}, so a row's bounds depend on the other rows.
+#' outcomes. Each model's weight is its importance on \code{newdata}, so a row's bounds depend on the other rows and on
+#' the random seed.
 #' @param level width of the bounds: 0.95 puts them 1.96 standard deviations from the prediction
 #' @param excluded_class_id Which class to exclude from predictions. Note that if the caretStack
 #' was trained with an excluded_class_id, that class is ALWAYS excluded from the predictions from the
