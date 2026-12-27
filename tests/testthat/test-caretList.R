@@ -396,8 +396,20 @@ testthat::test_that("formula folds use the rows retained for training", {
 })
 
 testthat::test_that("named predictors can arrive in a different order", {
-  set.seed(42L)
-  x <- iris[1L:3L]
-  models <- caretList(x, iris$Petal.Width, methodList = "knn", tuneLength = 1L)
-  testthat::expect_identical(predict(models, x[3L:1L]), predict(models, x))
+  dat <- iris[1L:3L]
+  for (x in list(dat, as.matrix(dat))) {
+    set.seed(42L)
+    models <- caretList(x, iris$Petal.Width, methodList = c("knn", "glmnet"), tuneLength = 1L)
+    testthat::expect_identical(predict(models, x[, 3L:1L]), predict(models, x))
+  }
+})
+
+testthat::test_that("predictors that share a name keep their position", {
+  dat <- iris[1L:3L]
+  names(dat) <- c("a", "b", "a")
+  for (x in list(dat, as.matrix(dat))) {
+    set.seed(42L)
+    models <- caretList(x, iris$Petal.Width, methodList = "knn", tuneLength = 1L)
+    testthat::expect_identical(predict(models, x)$knn, predict(models$knn, x))
+  }
 })
