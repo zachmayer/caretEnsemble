@@ -547,14 +547,17 @@ testthat::test_that("prediction bounds use both tails of the normal distribution
 testthat::test_that("models scored on different rows can't be stacked", {
   x <- iris[1L:3L]
   y <- iris$Petal.Width
-  for (method in c("LGOCV", "boot")) { # LGOCV scores as many rows for both models, boot does not
+  for (method in c("boot", "LGOCV")) { # boot also scores another number of rows for each model
     ctrl <- caret::trainControl(method = method, number = 1L, savePredictions = "final")
     set.seed(42L)
     models <- c(
       caret::train(x, y, method = "lm", trControl = ctrl),
-      caret::train(x, y, method = "glm", trControl = ctrl)
+      caret::train(x, y, method = "knn", tuneLength = 1L, trControl = ctrl)
     )
     testthat::expect_error(caretStack(models, method = "lm"), "scored on different rows")
   }
-  testthat::expect_identical(predict(models, x)$lm, unname(predict(models$lm, x)))
+
+  # Those rows don't matter to a stack that is trained on new data
+  stack <- caretStack(models, new_X = x, new_y = y, method = "lm")
+  testthat::expect_named(varImp(stack), names(models))
 })

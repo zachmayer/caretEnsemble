@@ -75,6 +75,10 @@ caretStack <- function(
   # Validators
   excluded_class_id <- validateExcludedClass(excluded_class_id)
 
+  if (is.null(new_X)) {
+    check_same_rows(all.models, aggregate_resamples)
+  }
+
   # Predict for each model. If new_X is NULL, will return stacked predictions
   preds <- predict.caretList(
     all.models,
@@ -621,4 +625,17 @@ autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show
     out <- out / (g5 + g6)
   }
   out
+}
+
+# Stacked predictions are paired with the outcomes by position, so all models need the same rows.
+check_same_rows <- function(models, aggregate_resamples) {
+  rows <- lapply(models, function(x) extractBestPreds(x, aggregate_resamples)[["rowIndex"]])
+  same_rows <- vapply(rows, function(x) length(x) == length(rows[[1L]]) && all(x == rows[[1L]]), logical(1L))
+  if (!all(same_rows)) {
+    stop(
+      "The models were scored on different rows, so their predictions can't be stacked. ",
+      "Train them together with caretList(), or give each the same trainControl(index = ...).",
+      call. = FALSE
+    )
+  }
 }
