@@ -1,7 +1,6 @@
 name: Auto-merge Dependabot PRs
 
-# Privileged trigger, but the job checks out nothing: PR code never runs here.
-on: pull_request_target # zizmor: ignore[dangerous-triggers]
+on: pull_request
 
 permissions: {}
 
