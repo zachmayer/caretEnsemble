@@ -543,3 +543,18 @@ testthat::test_that("prediction bounds use both tails of the normal distribution
   testthat::expect_equal(p$upr - p$pred, stats::qnorm(0.975) * spread, tolerance = 1e-10)
   testthat::expect_equal(p$pred - p$lwr, stats::qnorm(0.975) * spread, tolerance = 1e-10)
 })
+
+testthat::test_that("models scored on different rows can't be stacked", {
+  x <- iris[1L:3L]
+  y <- iris$Petal.Width
+  for (method in c("LGOCV", "boot")) { # LGOCV scores as many rows for both models, boot does not
+    ctrl <- caret::trainControl(method = method, number = 1L, savePredictions = "final")
+    set.seed(42L)
+    models <- c(
+      caret::train(x, y, method = "lm", trControl = ctrl),
+      caret::train(x, y, method = "glm", trControl = ctrl)
+    )
+    testthat::expect_error(caretStack(models, method = "lm"), "scored on different rows")
+  }
+  testthat::expect_identical(nrow(predict(models, x)), nrow(x))
+})

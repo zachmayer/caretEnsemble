@@ -149,6 +149,19 @@ predict.caretList <- function(
     vapply(preds, data.table::is.data.table, logical(1L))
   )
 
+  # Stacked predictions are combined by position, so they must come from the same rows.
+  if (is.null(newdata)) {
+    rows <- lapply(object, function(x) extractBestPreds(x, aggregate_resamples)[["rowIndex"]])
+    same_rows <- vapply(rows, function(x) length(x) == length(rows[[1L]]) && all(x == rows[[1L]]), logical(1L))
+    if (!all(same_rows)) {
+      stop(
+        "The models were scored on different rows, so their predictions can't be stacked. ",
+        "Train them together with caretList(), or give each the same trainControl(index = ...).",
+        call. = FALSE
+      )
+    }
+  }
+
   # All preds must have the same number of rows.
   # We allow different columns, and even different column names!
   # E.g. you could mix classification and regression models

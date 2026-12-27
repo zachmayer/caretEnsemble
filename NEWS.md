@@ -3,13 +3,14 @@
 Version 4.0.2 could give wrong results without a warning, so this release changes results.
 
 ## Major Changes
+- `caretStack()` and `caretEnsemble()` now stop if the models were scored on different rows. That can happen if you train them one by one, e.g. with `LGOCV`. Scripts that used to run may stop here: their stacks were wrong. Train the models together with `caretList()`, or give each the same `trainControl(index = ...)`.
 - `caretEnsemble()` now stops if you pass case `weights`. It used to ignore them. `caretStack()` accepts weights if its model does.
 - `caretList()` now draws one set of resamples for all models if `trControl` has no `index`. A refit with the same seed can give other numbers than before.
 - `summary()`, `plot()`, `autoplot()` and `extractMetric()` now label each model with its name in the `caretList` (e.g. the names given in `tuneList`), rather than its caret method (#443). Code that looks up `model_name` may need the new names.
 
 ## Bug Fixes
-- `predict()` now matches the columns of new data by name. If they came in another order than in training, `glmnet`, `knn`, `gbm`, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected.
-- `caretStack()` and `caretEnsemble()` could pair predictions with the wrong outcomes if the models were trained with `LGOCV` (always for a single split), a small bootstrap, or a variant of either. Refit such stacks, unless you passed an `index`.
+- `predict()` now matches the columns of new data by name. If they came in another order than in training, `glmnet`, `xgbTree`, `gbm`, `knn`, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected.
+- `caretStack()` and `caretEnsemble()` no longer pair predictions with the wrong outcomes. This happened to models trained with `LGOCV` (always for a single split), a small bootstrap, or a variant of either. Refit such stacks, unless your `trainControl()` had an `index`.
 - `defaultControl()` now uses the resampling `method` you ask for. Any method other than `"cv"` got the folds of ordinary CV. With `"timeslice"`, models were scored on rows they had been trained on.
 - Formula fits now draw their folds from the rows used in training. If you imputed missing values with `na.action = "na.pass"`, some rows were left out of every training fold. `subset`, or a function as `na.action`, could stop the fit.
 - `predict(se = TRUE)` now gives bounds for the `level` you ask for. At the default level of 0.95, they widen from 1.645 to 1.96 standard deviations on either side.
