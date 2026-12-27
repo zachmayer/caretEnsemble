@@ -11,7 +11,7 @@ wtd.sd(x, w, na.rm = FALSE)
 
 \item{w}{a vector of weights equal to length of x}
 
-\item{na.rm}{a logical indicating how to handle missing values, default = TRUE}
+\item{na.rm}{a logical indicating how to handle missing values, default = FALSE}
 }
 \description{
 Used to weight deviations among ensembled model predictions

@@ -121,7 +121,8 @@ caretStack <- function(
     ens_model = model,
     error = model$results,
     excluded_class_id = excluded_class_id,
-    original_features = original_features
+    original_features = original_features,
+    aggregate_resamples = aggregate_resamples[is.null(new_X)] # empty if its rows aren't its models' rows
   )
   class(out) <- "caretStack"
   out
@@ -133,9 +134,12 @@ caretStack <- function(
 #' weights to get a single, combined vector of predictions.
 #' @param object a  \code{\link{caretStack}} to make predictions from.
 #' @param newdata a new dataframe to make predictions on
-#' @param se logical, should prediction errors be produced? Default is false.
-#' @param level tolerance/confidence level
-#' should be returned
+#' @param se logical, should prediction errors be produced? Default is false. They show how much the models
+#' disagree about each class, or about the outcome for regression: the weighted standard deviation of their predictions,
+#' scaled to \code{level}. They are not prediction intervals: at a \code{level} of 0.95, they need not cover 95\% of the
+#' outcomes. Each model's weight is its importance on \code{newdata}, so a row's bounds depend on the other rows and on
+#' the random seed.
+#' @param level width of the bounds: 0.95 puts them 1.96 standard deviations from the prediction
 #' @param excluded_class_id Which class to exclude from predictions. Note that if the caretStack
 #' was trained with an excluded_class_id, that class is ALWAYS excluded from the predictions from the
 #' caretList of input models. excluded_class_id for predict.caretStack is for the final ensemble model.
@@ -227,10 +231,9 @@ predict.caretStack <- function(
   # IF return_class_only, factor of class levels
   # ELSE, data.table of predictions
   if (se) {
-    imp <- varImp(object, newdata = newdata, normalize = TRUE)
-    std_error <- as.matrix(sub_model_preds[, names(imp), with = FALSE])
-    std_error <- apply(std_error, 1L, wtd.sd, w = imp, na.rm = TRUE)
-    std_error <- stats::qnorm((1.0 + level) / 2.0) * std_error
+    imp <- permutationImportance(object$ens_model, sub_model_preds)
+    std_error <- model_spread(object, imp, newdata, names(meta_preds), aggregate_resamples)
+    std_error <- drop(stats::qnorm((1.0 + level) / 2.0) * std_error)
     meta_preds <- if (ncol(meta_preds) == 1L) meta_preds[[1L]] else meta_preds
     out <- data.table::data.table(
       pred = meta_preds,
@@ -319,19 +322,49 @@ set_excluded_class_id <- function(object, is_class) {
 #'
 #' @param x a numeric vector
 #' @param w a vector of weights equal to length of x
-#' @param na.rm a logical indicating how to handle missing values, default = TRUE
+#' @param na.rm a logical indicating how to handle missing values, default = FALSE
 #' @export
 # https://stats.stackexchange.com/a/61285
 wtd.sd <- function(x, w, na.rm = FALSE) {
-  stopifnot(is.numeric(x), is.numeric(w))
+  stopifnot(is.numeric(x), is.numeric(w), "'x' and 'w' must have the same length" = length(x) == length(w))
 
-  xWbar <- stats::weighted.mean(x, w, na.rm = na.rm)
+  if (na.rm) w[is.na(x)] <- NA # The weight of a missing value doesn't count
   w <- w / mean(w, na.rm = na.rm)
+  xWbar <- stats::weighted.mean(x, w, na.rm = na.rm) # After w: a single value is then exactly its own mean
 
   variance <- sum((w * (x - xWbar)^2L) / (sum(w, na.rm = na.rm) - 1L), na.rm = na.rm)
   out <- sqrt(variance)
 
   out
+}
+
+# How much the models disagree about each outcome, which is a class, or "pred" for regression: the standard deviation
+# of what they predict for it, weighted by their importance in the stack. One column per outcome.
+model_spread <- function(object, imp, newdata, outcomes, aggregate_resamples) {
+  if (is.null(newdata)) {
+    if (length(object$aggregate_resamples) == 0L) {
+      stop("Please provide newdata: otherwise the bounds may belong to other rows than the predictions.", call. = FALSE)
+    }
+    # The rows that the stack's own resampling scored
+    rows <- extractBestPreds(object$ens_model, aggregate_resamples)[["rowIndex"]]
+    preds <- lapply(object$models, function(x) caretPredict(x, NULL, 0L, object$aggregate_resamples)[rows])
+  } else {
+    preds <- lapply(object$models, caretPredict, data.table::as.data.table(newdata), excluded_class_id = 0L)
+  }
+  if (!all(outcomes %in% unlist(lapply(preds, names)))) {
+    stop("The models don't predict the outcome of this stack, so se = TRUE can't compare them.", call. = FALSE)
+  }
+
+  # The stack sees one column per model, or one per model and class
+  model_weights <- vapply(names(preds), function(model) {
+    sum(imp[names(imp) %in% c(model, paste(model, names(preds[[model]]), sep = "_"))])
+  }, numeric(1L))
+
+  do.call(cbind, lapply(outcomes, function(outcome) {
+    x <- lapply(preds, `[[`, outcome)
+    known <- lengths(x) > 0L
+    apply(do.call(cbind, x[known]), 1L, wtd.sd, w = model_weights[known], na.rm = TRUE)
+  }))
 }
 
 #' @title Print a caretStack object
