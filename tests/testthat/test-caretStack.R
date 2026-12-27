@@ -441,6 +441,7 @@ testthat::test_that("wtd.sd calculates weighted standard deviation correctly", {
   x_na <- c(1L, 2L, NA, 4L, 5L)
   testthat::expect_true(is.na(caretEnsemble::wtd.sd(x_na, w)))
   testthat::expect_equal(caretEnsemble::wtd.sd(x_na, w, na.rm = TRUE), stats::sd(x_na, na.rm = TRUE), tolerance = 1e-10)
+  testthat::expect_identical(caretEnsemble::wtd.sd(c(0.1, NA), c(0.1, 1.0), na.rm = TRUE), 0.0) # not Inf, by rounding
 
   testthat::expect_error(caretEnsemble::wtd.sd(x, w[-1L]), "'x' and 'w' must have the same length")
 
