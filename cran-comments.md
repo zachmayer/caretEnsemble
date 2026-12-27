@@ -15,7 +15,8 @@ We ran R CMD check on all 5 reverse dependencies on CRAN with this version: MFF,
 ## Changes
 This release fixes errors in resampling, stacking and prediction. Several of them gave wrong results without a warning, so results change for some users.
 
-Two calls that used to run now stop:
+Three calls that used to run now stop:
 
  * `caretStack()` and `caretEnsemble()`, if the models were scored on different rows. The result was wrong.
  * `caretEnsemble()`, if it is given case weights. It ignored them.
+ * `predict(se = TRUE)` on a stack, if its bounds would belong to other rows or another outcome than its predictions.
