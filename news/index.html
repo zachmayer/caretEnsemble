@@ -69,7 +69,12 @@
 <li>
 <code>predict(se = TRUE)</code> now gives bounds for the <code>level</code> you ask for. At the default level of 0.95, they widen from 1.645 to 1.96 standard deviations on either side.</li>
 <li>
+<code>predict(se = TRUE)</code> now measures how much the models disagree about each class. It mixed the probabilities of different classes and counted original features as models, so even identical models seemed to disagree. This affected <code><a href="../reference/caretEnsemble.html">caretEnsemble()</a></code> for classes, <code><a href="../reference/caretStack.html">caretStack()</a></code> with three or more classes or no excluded class, and stacks with original features. The bounds show disagreement; they are not 95% prediction intervals.</li>
+<li>Without <code>newdata</code>, <code>predict(se = TRUE)</code> could give a prediction the bounds of another row, for example if the stack’s own <code>trControl</code> was <code>LGOCV</code>. This is fixed, but a stack trained on <code>new_X</code>, or saved by an earlier version, now needs <code>newdata</code>. <code>predict(se = TRUE)</code> also stops if the models don’t predict the outcome of the stack.</li>
+<li>
 <code><a href="../reference/caretStack.html">caretStack()</a></code> with <code>aggregate_resamples = FALSE</code> now works after repeated CV and the bootstrap, instead of stopping. By default, all predictions of a row stay in one fold.</li>
+<li>
+<code><a href="../reference/wtd.sd.html">wtd.sd()</a></code> with <code>na.rm = TRUE</code> no longer counts the weights of missing values.</li>
 <li>
 <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> now works for a <code>caretStack</code> with a single original feature, instead of stopping.</li>
 <li>

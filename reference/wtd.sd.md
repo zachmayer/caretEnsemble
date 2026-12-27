@@ -20,4 +20,4 @@ wtd.sd(x, w, na.rm = FALSE)
 
 - na.rm:
 
-  a logical indicating how to handle missing values, default = TRUE
+  a logical indicating how to handle missing values, default = FALSE

@@ -60,10 +60,27 @@ release changes results.
 - `predict(se = TRUE)` now gives bounds for the `level` you ask for. At
   the default level of 0.95, they widen from 1.645 to 1.96 standard
   deviations on either side.
+- `predict(se = TRUE)` now measures how much the models disagree about
+  each class. It mixed the probabilities of different classes and
+  counted original features as models, so even identical models seemed
+  to disagree. This affected
+  [`caretEnsemble()`](http://zachmayer.github.io/caretEnsemble/reference/caretEnsemble.md)
+  for classes,
+  [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
+  with three or more classes or no excluded class, and stacks with
+  original features. The bounds show disagreement; they are not 95%
+  prediction intervals.
+- Without `newdata`, `predict(se = TRUE)` could give a prediction the
+  bounds of another row, for example if the stack’s own `trControl` was
+  `LGOCV`. This is fixed, but a stack trained on `new_X`, or saved by an
+  earlier version, now needs `newdata`. `predict(se = TRUE)` also stops
+  if the models don’t predict the outcome of the stack.
 - [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
   with `aggregate_resamples = FALSE` now works after repeated CV and the
   bootstrap, instead of stopping. By default, all predictions of a row
   stay in one fold.
+- [`wtd.sd()`](http://zachmayer.github.io/caretEnsemble/reference/wtd.sd.md)
+  with `na.rm = TRUE` no longer counts the weights of missing values.
 - [`predict()`](https://rdrr.io/r/stats/predict.html) now works for a
   `caretStack` with a single original feature, instead of stopping.
 - [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md)

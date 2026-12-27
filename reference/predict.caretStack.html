@@ -83,12 +83,15 @@ weights to get a single, combined vector of predictions.</p>
 
 
 <dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
-<dd><p>logical, should prediction errors be produced? Default is false.</p></dd>
+<dd><p>logical, should prediction errors be produced? Default is false. They show how much the models
+disagree about each class, or about the outcome for regression: the weighted standard deviation of their predictions,
+scaled to <code>level</code>. They are not prediction intervals: at a <code>level</code> of 0.95, they need not cover 95% of the
+outcomes. Each model's weight is its importance on <code>newdata</code>, so a row's bounds depend on the other rows and on
+the random seed.</p></dd>
 
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
-<dd><p>tolerance/confidence level
-should be returned</p></dd>
+<dd><p>width of the bounds: 0.95 puts them 1.96 standard deviations from the prediction</p></dd>
 
 
 <dt id="arg-excluded-class-id">excluded_class_id<a class="anchor" aria-label="anchor" href="#arg-excluded-class-id"></a></dt>

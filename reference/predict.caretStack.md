@@ -36,11 +36,18 @@ predict(
 
 - se:
 
-  logical, should prediction errors be produced? Default is false.
+  logical, should prediction errors be produced? Default is false. They
+  show how much the models disagree about each class, or about the
+  outcome for regression: the weighted standard deviation of their
+  predictions, scaled to `level`. They are not prediction intervals: at
+  a `level` of 0.95, they need not cover 95% of the outcomes. Each
+  model's weight is its importance on `newdata`, so a row's bounds
+  depend on the other rows and on the random seed.
 
 - level:
 
-  tolerance/confidence level should be returned
+  width of the bounds: 0.95 puts them 1.96 standard deviations from the
+  prediction
 
 - excluded_class_id:
 
