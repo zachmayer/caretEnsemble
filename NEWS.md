@@ -1,17 +1,21 @@
-# caretEnsemble (development version)
+# caretEnsemble 4.1.0
+
+Version 4.0.2 could give wrong results without a warning, so this release changes results.
+
+## Major Changes
+- `caretEnsemble()` now stops if you pass case `weights`. It used to ignore them. `caretStack()` accepts weights if its model does.
+- `caretList()` now draws one set of resamples for all models if `trControl` has no `index`. A refit with the same seed can give other numbers than before.
+- `summary()`, `plot()`, `autoplot()` and `extractMetric()` now label each model with its name in the `caretList` (e.g. the names given in `tuneList`), rather than its caret method (#443). Code that looks up `model_name` may need the new names.
 
 ## Bug Fixes
-- `defaultControl()` no longer forces ordinary CV for other resampling methods. Without explicit indexes, `caretList()` now shares CV, repeated CV and bootstrap samples across models. Both changes can affect fitted models and scores.
-- `caretList()` now supports prediction on new data with `method = "none"` in the training control.
-- Formula fits now use the same `subset` and `na.action` for folds and training. This can change results when imputing missing values.
-- `caretStack()` and `caretEnsemble()` now keep the outcome for each repeated prediction with `aggregate_resamples = FALSE`.
-- `predict.caretList()` now uses training column order for named predictors. Predictions can change for reordered columns with models such as `knn` and `glmnet`.
-- `predict.caretStack()` now preserves the column name when using a single original feature.
-- `caretEnsemble()` now rejects case weights. Previously the greedy optimizer silently ignored them.
-- With `se = TRUE`, `predict.caretStack()` now uses a two-sided normal multiplier. At the default level of 0.95, disagreement bounds widen from 1.645 to 1.96 standard deviations on either side.
-- `summary`, `plot`, `autoplot`, and `extractMetric` now label each model with its name in the `caretList` (e.g. the names given in `tuneList`), rather than its caret method (#443).
-
-# NEWS
+- `predict()` now matches the columns of new data by name. If they came in another order than in training, `glmnet`, `knn`, `gbm`, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected.
+- `caretStack()` and `caretEnsemble()` could pair predictions with the wrong outcomes if the models were trained with `LGOCV` (always for a single split), a small bootstrap, or a variant of either. Refit such stacks, unless you passed an `index`.
+- `defaultControl()` now uses the resampling `method` you ask for. Any method other than `"cv"` got the folds of ordinary CV. With `"timeslice"`, models were scored on rows they had been trained on.
+- Formula fits now draw their folds from the rows used in training. If you imputed missing values with `na.action = "na.pass"`, some rows were left out of every training fold. `subset`, or a function as `na.action`, could stop the fit.
+- `predict(se = TRUE)` now gives bounds for the `level` you ask for. At the default level of 0.95, they widen from 1.645 to 1.96 standard deviations on either side.
+- `caretStack()` with `aggregate_resamples = FALSE` now works after repeated CV and the bootstrap, instead of stopping.
+- `predict()` now works for a `caretStack` with a single original feature, instead of stopping.
+- `caretList()` now works with `method = "none"` in the training control, instead of stopping.
 
 # caretEnsemble 4.0.2
 
