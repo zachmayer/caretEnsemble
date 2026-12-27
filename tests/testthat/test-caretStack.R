@@ -550,6 +550,45 @@ testthat::test_that("prediction bounds use both tails of the normal distribution
   testthat::expect_equal(p$pred - p$lwr, stats::qnorm(0.975) * spread, tolerance = 1e-10)
 })
 
+testthat::test_that("prediction bounds compare the models class by class", {
+  x <- iris[1L:4L]
+  for (y in list(iris$Species, factor(iris$Species == "virginica", labels = c("no", "yes")))) {
+    set.seed(42L)
+    models <- caretList(x, y, methodList = c("lda", "rpart"), tuneLength = 3L)
+    ens <- caretEnsemble(models)
+    set.seed(42L)
+    imp <- varImp(ens, newdata = x)
+    model_weights <- tapply(imp, sub("_.*", "", names(imp)), sum)
+    set.seed(42L)
+    p <- predict(ens, x, se = TRUE)
+    for (class in levels(y)) {
+      probs <- vapply(models, function(m) predict(m, x, type = "prob")[[class]], numeric(nrow(x)))
+      spread <- stats::qnorm(0.975) * apply(probs, 1L, wtd.sd, w = model_weights[names(models)])
+      pred <- p[[paste0("pred.", class)]]
+      testthat::expect_equal(p[[paste0("upr.", class)]] - pred, spread, tolerance = 1e-10)
+      testthat::expect_equal(pred - p[[paste0("lwr.", class)]], spread, tolerance = 1e-10)
+    }
+  }
+})
+
+testthat::test_that("prediction bounds have no width if the models agree", {
+  x <- iris[1L:3L]
+  virginica <- factor(iris$Species == "virginica", labels = c("no", "yes"))
+  set.seed(42L)
+  models <- caretList(x, iris$Species, tuneList = list(a = caretModelSpec("lda"), b = caretModelSpec("lda")))
+  stacks <- list(
+    caretEnsemble(models),
+    caretStack(models, x, iris$Species, method = "knn", original_features = "Sepal.Width"),
+    caretStack(models, x, virginica, method = "knn"), # other classes than the models'
+    caretStack(models, x, iris$Petal.Width, method = "knn") # a number
+  )
+  for (stack in stacks) {
+    p <- as.matrix(predict(stack, x, se = TRUE))
+    width <- p[, startsWith(colnames(p), "upr")] - p[, startsWith(colnames(p), "lwr")]
+    testthat::expect_equal(max(abs(width)), 0.0)
+  }
+})
+
 testthat::test_that("models scored on different rows can't be stacked", {
   x <- iris[1L:3L]
   y <- iris$Petal.Width

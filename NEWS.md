@@ -14,6 +14,7 @@ Version 4.0.2 could give wrong results without a warning, so this release change
 - `defaultControl()` now uses the resampling `method` you ask for. Any method other than `"cv"` got the folds of ordinary CV. With `"timeslice"`, models were scored on rows they had been trained on.
 - Formula fits now draw their folds from the rows used in training. If you imputed missing values with `na.action = "na.pass"`, some rows were left out of every training fold. `subset`, or a function as `na.action`, could stop the fit.
 - `predict(se = TRUE)` now gives bounds for the `level` you ask for. At the default level of 0.95, they widen from 1.645 to 1.96 standard deviations on either side.
+- `predict(se = TRUE)` now measures how much the models disagree about each class. It mixed the probabilities of different classes and counted original features as models, so even identical models seemed to disagree. This affected `caretEnsemble()` for classes, `caretStack()` with three or more classes, and every stack with original features.
 - `caretStack()` with `aggregate_resamples = FALSE` now works after repeated CV and the bootstrap, instead of stopping. By default, all predictions of a row stay in one fold.
 - `predict()` now works for a `caretStack` with a single original feature, instead of stopping.
 - `caretList()` now works with `method = "none"` in the training control, instead of stopping.
