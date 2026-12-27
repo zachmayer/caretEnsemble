@@ -1,42 +1,74 @@
 # Changelog
 
-## caretEnsemble (development version)
+## caretEnsemble 4.1.0
 
-### Bug Fixes
+Version 4.0.2 could give wrong results without a warning, so this
+release changes results.
 
-- [`defaultControl()`](http://zachmayer.github.io/caretEnsemble/reference/defaultControl.md)
-  no longer forces ordinary CV for other resampling methods. Without
-  explicit indexes,
-  [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md)
-  now shares CV, repeated CV and bootstrap samples across models. Both
-  changes can affect fitted models and scores.
-- [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md)
-  now supports prediction on new data with `method = "none"` in the
-  training control.
-- Formula fits now use the same `subset` and `na.action` for folds and
-  training. This can change results when imputing missing values.
+### Major Changes
+
 - [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
   and
   [`caretEnsemble()`](http://zachmayer.github.io/caretEnsemble/reference/caretEnsemble.md)
-  now keep the outcome for each repeated prediction with
-  `aggregate_resamples = FALSE`.
-- [`predict.caretList()`](http://zachmayer.github.io/caretEnsemble/reference/predict.caretList.md)
-  now uses training column order for named predictors. Predictions can
-  change for reordered columns with models such as `knn` and `glmnet`.
-- [`predict.caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/predict.caretStack.md)
-  now preserves the column name when using a single original feature.
+  now stop if the models were scored on different rows. That can happen
+  if you train them one by one, e.g. with `LGOCV`. Scripts that used to
+  run may stop here: their stacks were wrong. Train the models together
+  with
+  [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md),
+  or give each the same `trainControl(index = ...)`.
 - [`caretEnsemble()`](http://zachmayer.github.io/caretEnsemble/reference/caretEnsemble.md)
-  now rejects case weights. Previously the greedy optimizer silently
-  ignored them.
-- With `se = TRUE`,
-  [`predict.caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/predict.caretStack.md)
-  now uses a two-sided normal multiplier. At the default level of 0.95,
-  disagreement bounds widen from 1.645 to 1.96 standard deviations on
-  either side.
-- `summary`, `plot`, `autoplot`, and `extractMetric` now label each
-  model with its name in the `caretList` (e.g. the names given in
-  `tuneList`), rather than its caret method
-  ([\#443](https://github.com/zachmayer/caretEnsemble/issues/443)).
+  now stops if you pass case `weights`. It used to ignore them.
+  [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
+  accepts weights if its model does.
+- [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md)
+  now draws one set of resamples for all models if `trControl` has no
+  `index`. A refit with the same seed can give other numbers than
+  before.
+- [`summary()`](https://rdrr.io/r/base/summary.html),
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), `autoplot()`
+  and
+  [`extractMetric()`](http://zachmayer.github.io/caretEnsemble/reference/extractMetric.md)
+  now label each model with its name in the `caretList` (e.g. the names
+  given in `tuneList`), rather than its caret method
+  ([\#443](https://github.com/zachmayer/caretEnsemble/issues/443)). Code
+  that looks up `model_name` may need the new names.
+
+### Bug Fixes
+
+- [`predict()`](https://rdrr.io/r/stats/predict.html) now matches the
+  columns of new data by name. If they came in another order than in
+  training, `glmnet`, `xgbTree`, `gbm`, `knn`, SVMs and some other
+  models gave wrong predictions. Models fit with a formula were not
+  affected. If a training column is missing from the new data, or its
+  name is misspelled, `xgbTree`, `gbm`, SVMs and some other models can
+  still give wrong predictions, as before.
+- [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
+  and
+  [`caretEnsemble()`](http://zachmayer.github.io/caretEnsemble/reference/caretEnsemble.md)
+  no longer pair predictions with the wrong outcomes. This happened to
+  models trained with `LGOCV` (always for a single split), a small
+  bootstrap, or a variant of either. Refit such stacks, unless your
+  `trainControl()` had an `index`.
+- [`defaultControl()`](http://zachmayer.github.io/caretEnsemble/reference/defaultControl.md)
+  now uses the resampling `method` you ask for. Any method other than
+  `"cv"` got the folds of ordinary CV. With `"timeslice"`, models were
+  scored on rows they had been trained on.
+- Formula fits now draw their folds from the rows used in training. If
+  you imputed missing values with `na.action = "na.pass"`, some rows
+  were left out of every training fold. `subset`, or a function as
+  `na.action`, could stop the fit.
+- `predict(se = TRUE)` now gives bounds for the `level` you ask for. At
+  the default level of 0.95, they widen from 1.645 to 1.96 standard
+  deviations on either side.
+- [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
+  with `aggregate_resamples = FALSE` now works after repeated CV and the
+  bootstrap, instead of stopping. By default, all predictions of a row
+  stay in one fold.
+- [`predict()`](https://rdrr.io/r/stats/predict.html) now works for a
+  `caretStack` with a single original feature, instead of stopping.
+- [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md)
+  now works with `method = "none"` in the training control, instead of
+  stopping.
 
 ## caretEnsemble 4.0.2
 

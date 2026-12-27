@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">caretEnsemble</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,25 +44,36 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="caretensemble-development-version">caretEnsemble (development version)<a class="anchor" aria-label="anchor" href="#caretensemble-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="4.1.0" id="caretensemble-410">caretEnsemble 4.1.0<a class="anchor" aria-label="anchor" href="#caretensemble-410"></a></h2>
+<p>Version 4.0.2 could give wrong results without a warning, so this release changes results.</p>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<h3 id="major-changes-4-1-0">Major Changes<a class="anchor" aria-label="anchor" href="#major-changes-4-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/defaultControl.html">defaultControl()</a></code> no longer forces ordinary CV for other resampling methods. Without explicit indexes, <code><a href="../reference/caretList.html">caretList()</a></code> now shares CV, repeated CV and bootstrap samples across models. Both changes can affect fitted models and scores.</li>
+<code><a href="../reference/caretStack.html">caretStack()</a></code> and <code><a href="../reference/caretEnsemble.html">caretEnsemble()</a></code> now stop if the models were scored on different rows. That can happen if you train them one by one, e.g. with <code>LGOCV</code>. Scripts that used to run may stop here: their stacks were wrong. Train the models together with <code><a href="../reference/caretList.html">caretList()</a></code>, or give each the same <code>trainControl(index = ...)</code>.</li>
 <li>
-<code><a href="../reference/caretList.html">caretList()</a></code> now supports prediction on new data with <code>method = "none"</code> in the training control.</li>
-<li>Formula fits now use the same <code>subset</code> and <code>na.action</code> for folds and training. This can change results when imputing missing values.</li>
+<code><a href="../reference/caretEnsemble.html">caretEnsemble()</a></code> now stops if you pass case <code>weights</code>. It used to ignore them. <code><a href="../reference/caretStack.html">caretStack()</a></code> accepts weights if its model does.</li>
 <li>
-<code><a href="../reference/caretStack.html">caretStack()</a></code> and <code><a href="../reference/caretEnsemble.html">caretEnsemble()</a></code> now keep the outcome for each repeated prediction with <code>aggregate_resamples = FALSE</code>.</li>
+<code><a href="../reference/caretList.html">caretList()</a></code> now draws one set of resamples for all models if <code>trControl</code> has no <code>index</code>. A refit with the same seed can give other numbers than before.</li>
 <li>
-<code><a href="../reference/predict.caretList.html">predict.caretList()</a></code> now uses training column order for named predictors. Predictions can change for reordered columns with models such as <code>knn</code> and <code>glmnet</code>.</li>
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code>autoplot()</code> and <code><a href="../reference/extractMetric.html">extractMetric()</a></code> now label each model with its name in the <code>caretList</code> (e.g. the names given in <code>tuneList</code>), rather than its caret method (<a href="https://github.com/zachmayer/caretEnsemble/issues/443" class="external-link">#443</a>). Code that looks up <code>model_name</code> may need the new names.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-4-1-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-4-1-0"></a></h3>
+<ul><li>
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> now matches the columns of new data by name. If they came in another order than in training, <code>glmnet</code>, <code>xgbTree</code>, <code>gbm</code>, <code>knn</code>, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected. If a training column is missing from the new data, or its name is misspelled, <code>xgbTree</code>, <code>gbm</code>, SVMs and some other models can still give wrong predictions, as before.</li>
 <li>
-<code><a href="../reference/predict.caretStack.html">predict.caretStack()</a></code> now preserves the column name when using a single original feature.</li>
+<code><a href="../reference/caretStack.html">caretStack()</a></code> and <code><a href="../reference/caretEnsemble.html">caretEnsemble()</a></code> no longer pair predictions with the wrong outcomes. This happened to models trained with <code>LGOCV</code> (always for a single split), a small bootstrap, or a variant of either. Refit such stacks, unless your <code>trainControl()</code> had an <code>index</code>.</li>
 <li>
-<code><a href="../reference/caretEnsemble.html">caretEnsemble()</a></code> now rejects case weights. Previously the greedy optimizer silently ignored them.</li>
-<li>With <code>se = TRUE</code>, <code><a href="../reference/predict.caretStack.html">predict.caretStack()</a></code> now uses a two-sided normal multiplier. At the default level of 0.95, disagreement bounds widen from 1.645 to 1.96 standard deviations on either side.</li>
+<code><a href="../reference/defaultControl.html">defaultControl()</a></code> now uses the resampling <code>method</code> you ask for. Any method other than <code>"cv"</code> got the folds of ordinary CV. With <code>"timeslice"</code>, models were scored on rows they had been trained on.</li>
+<li>Formula fits now draw their folds from the rows used in training. If you imputed missing values with <code>na.action = "na.pass"</code>, some rows were left out of every training fold. <code>subset</code>, or a function as <code>na.action</code>, could stop the fit.</li>
 <li>
-<code>summary</code>, <code>plot</code>, <code>autoplot</code>, and <code>extractMetric</code> now label each model with its name in the <code>caretList</code> (e.g. the names given in <code>tuneList</code>), rather than its caret method (<a href="https://github.com/zachmayer/caretEnsemble/issues/443" class="external-link">#443</a>).</li>
+<code>predict(se = TRUE)</code> now gives bounds for the <code>level</code> you ask for. At the default level of 0.95, they widen from 1.645 to 1.96 standard deviations on either side.</li>
+<li>
+<code><a href="../reference/caretStack.html">caretStack()</a></code> with <code>aggregate_resamples = FALSE</code> now works after repeated CV and the bootstrap, instead of stopping. By default, all predictions of a row stay in one fold.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> now works for a <code>caretStack</code> with a single original feature, instead of stopping.</li>
+<li>
+<code><a href="../reference/caretList.html">caretList()</a></code> now works with <code>method = "none"</code> in the training control, instead of stopping.</li>
 </ul></div>
 </div>
     <div class="section level2">

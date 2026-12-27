@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">caretEnsemble</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">4.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,9 +115,9 @@ train the ensemble model.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Uses either transfer learning or stacking to stack models. Assumes that all models were trained on
-the same number of rows of data, with the same target values. The features, cross-validation strategies,
-and model types (class vs reg) may vary however. If your stack of models were trained with different number of
+    <p>Uses either transfer learning or stacking to stack models. Stacking needs models that were scored on
+the same held-out rows, with the same target values. The features, cross-validation strategies,
+and model types (class vs reg) may vary however. If your stack of models were scored on different
 rows, please provide new_X and new_y so the models can predict on a common set of data for stacking.</p>
 <p>If your models were trained on different columns, you should use stacking.</p>
 <p>If you have both differing rows and columns in your model set, you are out of luck. You need at least
