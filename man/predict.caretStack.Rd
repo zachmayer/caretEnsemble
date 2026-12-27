@@ -23,7 +23,8 @@
 
 \item{se}{logical, should prediction errors be produced? Default is false. They show how much the models
 disagree about each class, or about the outcome for regression: the weighted standard deviation of their predictions,
-scaled to \code{level}. Each model's weight is its importance in the stack.}
+scaled to \code{level}. Each model's weight is its importance in the stack. They are not prediction intervals: at a
+\code{level} of 0.95, the bounds need not cover 95\% of the outcomes.}
 
 \item{level}{tolerance/confidence level
 should be returned}

@@ -440,7 +440,7 @@ testthat::test_that("wtd.sd calculates weighted standard deviation correctly", {
 
   x_na <- c(1L, 2L, NA, 4L, 5L)
   testthat::expect_true(is.na(caretEnsemble::wtd.sd(x_na, w)))
-  testthat::expect_false(is.na(caretEnsemble::wtd.sd(x_na, w, na.rm = TRUE)))
+  testthat::expect_equal(caretEnsemble::wtd.sd(x_na, w, na.rm = TRUE), stats::sd(x_na, na.rm = TRUE), tolerance = 1e-10)
 
   testthat::expect_error(caretEnsemble::wtd.sd(x, w[-1L]), "'x' and 'w' must have the same length")
 
@@ -573,20 +573,41 @@ testthat::test_that("prediction bounds compare the models class by class", {
 
 testthat::test_that("prediction bounds have no width if the models agree", {
   x <- iris[1L:3L]
-  virginica <- factor(iris$Species == "virginica", labels = c("no", "yes"))
   set.seed(42L)
   models <- caretList(x, iris$Species, tuneList = list(a = caretModelSpec("lda"), b = caretModelSpec("lda")))
   stacks <- list(
     caretEnsemble(models),
-    caretStack(models, x, iris$Species, method = "knn", original_features = "Sepal.Width"),
-    caretStack(models, x, virginica, method = "knn"), # other classes than the models'
-    caretStack(models, x, iris$Petal.Width, method = "knn") # a number
+    caretEnsemble(models[1L]),
+    caretStack(models, x, iris$Species, method = "knn", original_features = "Sepal.Width")
   )
   for (stack in stacks) {
     p <- as.matrix(predict(stack, x, se = TRUE))
     width <- p[, startsWith(colnames(p), "upr")] - p[, startsWith(colnames(p), "lwr")]
     testthat::expect_equal(max(abs(width)), 0.0)
   }
+
+  # Models that predict classes can't disagree about a number
+  stack <- caretStack(models, x, iris$Petal.Width, method = "knn")
+  testthat::expect_error(predict(stack, x, se = TRUE), "don't predict the outcome")
+})
+
+testthat::test_that("prediction bounds without new data belong to the row of the prediction", {
+  x <- iris[1L:3L]
+  y <- iris$Petal.Width
+  set.seed(42L)
+  models <- caretList(x, y, methodList = c("lm", "knn"), tuneLength = 1L)
+  split <- caret::trainControl("LGOCV", number = 1L, savePredictions = "final")
+  stack <- caretStack(models, method = "lm", trControl = split)
+  p <- predict(stack, se = TRUE)
+
+  # For two models, the spread is proportional to the gap between them
+  gap <- abs(predict(models)$lm - predict(models)$knn)[extractBestPreds(stack$ens_model)$rowIndex]
+  testthat::expect_lt(nrow(p), nrow(x))
+  ratio <- (p$upr - p$pred) / gap
+  testthat::expect_equal(ratio, rep(ratio[1L], nrow(p)), tolerance = 1e-10)
+
+  stack <- caretStack(models, x, y, method = "lm")
+  testthat::expect_error(predict(stack, se = TRUE), "provide newdata")
 })
 
 testthat::test_that("models scored on different rows can't be stacked", {
