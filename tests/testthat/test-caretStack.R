@@ -556,5 +556,5 @@ testthat::test_that("models scored on different rows can't be stacked", {
     )
     testthat::expect_error(caretStack(models, method = "lm"), "scored on different rows")
   }
-  testthat::expect_identical(nrow(predict(models, x)), nrow(x))
+  testthat::expect_identical(predict(models, x)$lm, unname(predict(models$lm, x)))
 })
