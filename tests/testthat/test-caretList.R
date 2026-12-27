@@ -366,13 +366,17 @@ testthat::test_that("defaultControl uses the requested resampling method", {
 })
 
 testthat::test_that("caretList draws shared folds for a control without indices", {
-  set.seed(42L)
-  models <- caretList(
-    iris[1L:3L], iris$Petal.Width, methodList = c("lm", "glm"),
-    trControl = caret::trainControl(method = "repeatedcv", number = 3L, repeats = 2L),
-    trim = FALSE
-  )
-  testthat::expect_identical(models$lm$control$index, models$glm$control$index)
+  for (method in c("cv", "repeatedcv", "boot", "boot632", "LGOCV")) {
+    set.seed(42L)
+    models <- caretList(
+      iris[1L:3L], iris$Petal.Width, methodList = c("lm", "glm"),
+      trControl = caret::trainControl(method = method, number = 3L),
+      trim = FALSE
+    )
+    testthat::expect_length(models$lm$control$index, 3L)
+    testthat::expect_identical(models$lm$control$index, models$glm$control$index)
+    testthat::expect_identical(models$lm$pred$rowIndex, models$glm$pred$rowIndex)
+  }
 })
 
 testthat::test_that("caretList can predict on new data without resampling", {
