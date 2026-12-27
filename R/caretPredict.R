@@ -26,8 +26,10 @@ caretPredict <- function(object, newdata = NULL, excluded_class_id = 1L, aggrega
     # Otherwise, predict on newdata
   } else {
     # Some caret models use column position even when the predictors are named.
-    features <- names(object[["ptype"]])
-    if (!inherits(object, "train.formula") && !is.null(features) && all(features %in% names(newdata))) {
+    # colnames, not names: x may have been a matrix. Names that repeat can't tell columns apart.
+    features <- colnames(object[["ptype"]])
+    use_names <- !inherits(object, "train.formula") && !is.null(features) && anyDuplicated(features) == 0L
+    if (use_names && all(features %in% names(newdata))) {
       newdata <- newdata[, features, with = FALSE]
     }
     if (any(object[["modelInfo"]][["library"]] %in% c("neuralnet", "klaR"))) {

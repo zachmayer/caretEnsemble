@@ -174,10 +174,13 @@ CHECK and a code coverage check. This runs
 ## First time dev setup:
 
 run `make install` from the git repository to install the dev version of
-caretEnsemble, along with the necessary package dependencies. \#
-Inspiration and similar packages: caretEnsemble was inspired by
-[medley](https://github.com/mewo2/medley), which in turn was inspired by
-Caruana et. al.’s (2004) paper [Ensemble Selection from Libraries of
+caretEnsemble, along with the necessary package dependencies.
+
+# Inspiration and similar packages:
+
+caretEnsemble was inspired by [medley](https://github.com/mewo2/medley),
+which in turn was inspired by Caruana et. al.’s (2004) paper [Ensemble
+Selection from Libraries of
 Models.](https://www.cs.cornell.edu/~caruana/ctp/ct.papers/caruana.icml04.icdm06long.pdf)
 
 If you want to do something similar in python, check out

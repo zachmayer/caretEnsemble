@@ -366,13 +366,17 @@ testthat::test_that("defaultControl uses the requested resampling method", {
 })
 
 testthat::test_that("caretList draws shared folds for a control without indices", {
-  set.seed(42L)
-  models <- caretList(
-    iris[1L:3L], iris$Petal.Width, methodList = c("lm", "glm"),
-    trControl = caret::trainControl(method = "repeatedcv", number = 3L, repeats = 2L),
-    trim = FALSE
-  )
-  testthat::expect_identical(models$lm$control$index, models$glm$control$index)
+  for (method in c("cv", "repeatedcv", "boot", "boot632", "LGOCV")) {
+    set.seed(42L)
+    models <- caretList(
+      iris[1L:3L], iris$Petal.Width, methodList = c("lm", "glm"),
+      trControl = caret::trainControl(method = method, number = 3L),
+      trim = FALSE
+    )
+    testthat::expect_length(models$lm$control$index, 3L)
+    testthat::expect_identical(models$lm$control$index, models$glm$control$index)
+    testthat::expect_identical(models$lm$pred$rowIndex, models$glm$pred$rowIndex)
+  }
 })
 
 testthat::test_that("caretList can predict on new data without resampling", {
@@ -396,8 +400,20 @@ testthat::test_that("formula folds use the rows retained for training", {
 })
 
 testthat::test_that("named predictors can arrive in a different order", {
-  set.seed(42L)
-  x <- iris[1L:3L]
-  models <- caretList(x, iris$Petal.Width, methodList = "knn", tuneLength = 1L)
-  testthat::expect_identical(predict(models, x[3L:1L]), predict(models, x))
+  dat <- iris[1L:3L]
+  for (x in list(dat, as.matrix(dat))) {
+    set.seed(42L)
+    models <- caretList(x, iris$Petal.Width, methodList = c("knn", "glmnet"), tuneLength = 1L)
+    testthat::expect_identical(predict(models, x[, 3L:1L]), predict(models, x))
+  }
+})
+
+testthat::test_that("predictors that share a name keep their position", {
+  dat <- iris[1L:3L]
+  names(dat) <- c("a", "b", "a")
+  for (x in list(dat, as.matrix(dat))) {
+    set.seed(42L)
+    models <- caretList(x, iris$Petal.Width, methodList = "knn", tuneLength = 1L)
+    testthat::expect_identical(predict(models, x)$knn, predict(models$knn, x))
+  }
 })

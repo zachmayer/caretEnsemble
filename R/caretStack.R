@@ -2,9 +2,9 @@
 #'
 #' @description Stack several \code{\link[caret]{train}} models using a \code{\link[caret]{train}} model.
 #'
-#' @details Uses either transfer learning or stacking to stack models. Assumes that all models were trained on
-#' the same number of rows of data, with the same target values. The features, cross-validation strategies,
-#' and model types (class vs reg) may vary however. If your stack of models were trained with different number of
+#' @details Uses either transfer learning or stacking to stack models. Stacking needs models that were scored on
+#' the same held-out rows, with the same target values. The features, cross-validation strategies,
+#' and model types (class vs reg) may vary however. If your stack of models were scored on different
 #' rows, please provide new_X and new_y so the models can predict on a common set of data for stacking.
 #'
 #' If your models were trained on different columns, you should use stacking.
@@ -75,6 +75,8 @@ caretStack <- function(
   # Validators
   excluded_class_id <- validateExcludedClass(excluded_class_id)
 
+  rows <- if (is.null(new_X)) check_same_rows(all.models, aggregate_resamples) else seq_along(new_y)
+
   # Predict for each model. If new_X is NULL, will return stacked predictions
   preds <- predict.caretList(
     all.models,
@@ -104,8 +106,10 @@ caretStack <- function(
   if (is.null(metric)) {
     metric <- defaultMetric(is_class = is_class, is_binary = is_binary)
   }
-  if (is.null(trControl)) {
-    trControl <- defaultControl(obs, is_class = is_class, is_binary = is_binary)
+  if (is.null(trControl)) { # A row that was scored several times stays in one fold
+    first <- !duplicated(rows)
+    trControl <- defaultControl(obs[first], is_class = is_class, is_binary = is_binary)
+    trControl$index <- lapply(trControl$index, function(fold) which(rows %in% rows[first][fold]))
   }
 
   # Train the model
@@ -621,4 +625,19 @@ autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show
     out <- out / (g5 + g6)
   }
   out
+}
+
+# Stacked predictions are paired with the outcomes by position, so all models need the same rows. Returns these rows.
+check_same_rows <- function(models, aggregate_resamples) {
+  rows <- lapply(models, function(x) extractBestPreds(x, aggregate_resamples = FALSE)[["rowIndex"]])
+  if (aggregate_resamples) rows <- lapply(rows, unique)
+  same_rows <- vapply(rows, function(x) length(x) == length(rows[[1L]]) && all(x == rows[[1L]]), logical(1L))
+  if (!all(same_rows)) {
+    stop(
+      "The models were scored on different rows, so their predictions can't be stacked. ",
+      "Train them together with caretList(), or give each the same trainControl(index = ...).",
+      call. = FALSE
+    )
+  }
+  rows[[1L]]
 }

@@ -519,6 +519,12 @@ testthat::test_that("caretStack keeps one outcome per unaggregated prediction", 
   )
   stack <- caretStack(models, method = "lm", aggregate_resamples = FALSE)
   testthat::expect_identical(extractBestPreds(stack$ens_model)$obs, rep(y, each = 2L))
+
+  # Both predictions of a row are in the same fold: no fold is scored on rows it was trained on
+  rows <- rep(seq_along(y), each = 2L)
+  for (fold in stack$ens_model$control$index) {
+    testthat::expect_length(intersect(rows[fold], rows[-fold]), 0L)
+  }
 })
 
 testthat::test_that("prediction keeps the name of a single original feature", {
@@ -542,4 +548,22 @@ testthat::test_that("prediction bounds use both tails of the normal distribution
   p <- predict(ens.reg, X.reg, se = TRUE, level = 0.95)
   testthat::expect_equal(p$upr - p$pred, stats::qnorm(0.975) * spread, tolerance = 1e-10)
   testthat::expect_equal(p$pred - p$lwr, stats::qnorm(0.975) * spread, tolerance = 1e-10)
+})
+
+testthat::test_that("models scored on different rows can't be stacked", {
+  x <- iris[1L:3L]
+  y <- iris$Petal.Width
+  for (method in c("boot", "LGOCV")) { # boot also scores another number of rows for each model
+    ctrl <- caret::trainControl(method = method, number = 1L, savePredictions = "final")
+    set.seed(42L)
+    models <- c(
+      caret::train(x, y, method = "lm", trControl = ctrl),
+      caret::train(x, y, method = "knn", tuneLength = 1L, trControl = ctrl)
+    )
+    testthat::expect_error(caretStack(models, method = "lm"), "scored on different rows")
+  }
+
+  # Those rows don't matter to a stack that is trained on new data
+  stack <- caretStack(models, new_X = x, new_y = y, method = "lm")
+  testthat::expect_named(varImp(stack), names(models))
 })

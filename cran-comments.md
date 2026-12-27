@@ -1,24 +1,21 @@
 ## Test environments
-* local M2 mac, R 4.6.0
+* local M2 mac, R 4.6.2
 * R CMD CHECK github actions: mac, windows (R-release)
 * R CMD CHECK github actions: linux (R-release, R-devel, R-oldrelease)
-* win-builder (R-release, R-devel, R-oldrelease)
-* rhub (R-release, linux)
-* reverse dependencies via revdepcheck
 
 ## R CMD check results
 There were no ERRORs, WARNINGs, or NOTEs
 
-## revdepcheck results
-We checked 8 reverse dependencies (6 from CRAN + 2 from Bioconductor), comparing R CMD check results across CRAN and dev versions of this package.
+## Reverse dependencies
+We ran R CMD check on all 5 reverse dependencies on CRAN with this version: MFF, riskutility, SLOS, spect and writeAlizer.
 
  * We saw 0 new problems
- * We failed to check 0 packages
+ * One example of riskutility needs misc3d, which does not load on our machine (no X11). It stops with caretEnsemble 4.0.2 too. The other examples and the tests pass.
 
 ## Changes
-This release fixes a test that errored on a CRAN check machine where the suggested package 'klaR' was unavailable; the test now skips when its suggested dependencies are absent.
+This release fixes errors in resampling, stacking and prediction. Several of them gave wrong results without a warning, so results change for some users.
 
-New features:
-* Keep per-fold resamples in `caretStack`/`caretList` instead of aggregating them.
-* Include original raw-data features in the stack.
-* `plot_variable_importance()` for `caretStack`/`caretEnsemble` models.
+Two calls that used to run now stop:
+
+ * `caretStack()` and `caretEnsemble()`, if the models were scored on different rows. The result was wrong.
+ * `caretEnsemble()`, if it is given case weights. It ignored them.

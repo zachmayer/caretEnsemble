@@ -197,7 +197,7 @@ predict.caretList <- function(
 #' @description Unlike caret::trainControl, this function defaults to 5 fold CV.
 #' CV is good for stacking, as every observation is in the test set exactly once.
 #' We use 5 instead of 10 to save compute time, as caretList is for fitting many
-#' models. We construct shared indexes for CV, repeated CV and bootstrap sampling.
+#' models. We construct shared indexes for every method that samples at random.
 #' For other methods, caret generates the indexes. For classification models we return class probabilities.
 #' @param target the target variable.
 #' @param method the method to use for trainControl.
@@ -232,11 +232,19 @@ defaultControl <- function(
   control
 }
 
+# Draw the samples of every random method here: left to caret, each model would get other rows.
 resampleIndex <- function(target, control) {
   switch(tolower(control$method),
     cv = caret::createFolds(target, k = control$number, returnTrain = TRUE),
-    repeatedcv = caret::createMultiFolds(target, k = control$number, times = control$repeats),
-    boot = caret::createResample(target, times = control$number),
+    repeatedcv = ,
+    adaptive_cv = caret::createMultiFolds(target, k = control$number, times = control$repeats),
+    boot = ,
+    boot632 = ,
+    optimism_boot = ,
+    boot_all = ,
+    adaptive_boot = caret::createResample(target, times = control$number),
+    lgocv = ,
+    adaptive_lgocv = caret::createDataPartition(target, times = control$number, p = control$p),
     NULL
   )
 }

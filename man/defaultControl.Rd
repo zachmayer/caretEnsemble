@@ -36,6 +36,6 @@ defaultControl(
 Unlike caret::trainControl, this function defaults to 5 fold CV.
 CV is good for stacking, as every observation is in the test set exactly once.
 We use 5 instead of 10 to save compute time, as caretList is for fitting many
-models. We construct shared indexes for CV, repeated CV and bootstrap sampling.
+models. We construct shared indexes for every method that samples at random.
 For other methods, caret generates the indexes. For classification models we return class probabilities.
 }
