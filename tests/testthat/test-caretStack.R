@@ -519,6 +519,12 @@ testthat::test_that("caretStack keeps one outcome per unaggregated prediction", 
   )
   stack <- caretStack(models, method = "lm", aggregate_resamples = FALSE)
   testthat::expect_identical(extractBestPreds(stack$ens_model)$obs, rep(y, each = 2L))
+
+  # Both predictions of a row are in the same fold: no fold is scored on rows it was trained on
+  rows <- rep(seq_along(y), each = 2L)
+  for (fold in stack$ens_model$control$index) {
+    testthat::expect_length(intersect(rows[fold], rows[-fold]), 0L)
+  }
 })
 
 testthat::test_that("prediction keeps the name of a single original feature", {

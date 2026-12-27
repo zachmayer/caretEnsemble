@@ -75,9 +75,7 @@ caretStack <- function(
   # Validators
   excluded_class_id <- validateExcludedClass(excluded_class_id)
 
-  if (is.null(new_X)) {
-    check_same_rows(all.models, aggregate_resamples)
-  }
+  rows <- if (is.null(new_X)) check_same_rows(all.models, aggregate_resamples) else seq_along(new_y)
 
   # Predict for each model. If new_X is NULL, will return stacked predictions
   preds <- predict.caretList(
@@ -108,8 +106,10 @@ caretStack <- function(
   if (is.null(metric)) {
     metric <- defaultMetric(is_class = is_class, is_binary = is_binary)
   }
-  if (is.null(trControl)) {
-    trControl <- defaultControl(obs, is_class = is_class, is_binary = is_binary)
+  if (is.null(trControl)) { # A row that was scored several times stays in one fold
+    first <- !duplicated(rows)
+    trControl <- defaultControl(obs[first], is_class = is_class, is_binary = is_binary)
+    trControl$index <- lapply(trControl$index, function(fold) which(rows %in% rows[first][fold]))
   }
 
   # Train the model
@@ -627,9 +627,10 @@ autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show
   out
 }
 
-# Stacked predictions are paired with the outcomes by position, so all models need the same rows.
+# Stacked predictions are paired with the outcomes by position, so all models need the same rows. Returns these rows.
 check_same_rows <- function(models, aggregate_resamples) {
-  rows <- lapply(models, function(x) extractBestPreds(x, aggregate_resamples)[["rowIndex"]])
+  rows <- lapply(models, function(x) extractBestPreds(x, aggregate_resamples = FALSE)[["rowIndex"]])
+  if (aggregate_resamples) rows <- lapply(rows, unique)
   same_rows <- vapply(rows, function(x) length(x) == length(rows[[1L]]) && all(x == rows[[1L]]), logical(1L))
   if (!all(same_rows)) {
     stop(
@@ -638,4 +639,5 @@ check_same_rows <- function(models, aggregate_resamples) {
       call. = FALSE
     )
   }
+  rows[[1L]]
 }

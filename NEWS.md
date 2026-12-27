@@ -9,12 +9,12 @@ Version 4.0.2 could give wrong results without a warning, so this release change
 - `summary()`, `plot()`, `autoplot()` and `extractMetric()` now label each model with its name in the `caretList` (e.g. the names given in `tuneList`), rather than its caret method (#443). Code that looks up `model_name` may need the new names.
 
 ## Bug Fixes
-- `predict()` now matches the columns of new data by name. If they came in another order than in training, `glmnet`, `xgbTree`, `gbm`, `knn`, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected.
+- `predict()` now matches the columns of new data by name. If they came in another order than in training, `glmnet`, `xgbTree`, `gbm`, `knn`, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected. If a column is missing or its name is misspelled, `xgbTree`, `gbm`, SVMs and similar models still go by position, as before.
 - `caretStack()` and `caretEnsemble()` no longer pair predictions with the wrong outcomes. This happened to models trained with `LGOCV` (always for a single split), a small bootstrap, or a variant of either. Refit such stacks, unless your `trainControl()` had an `index`.
 - `defaultControl()` now uses the resampling `method` you ask for. Any method other than `"cv"` got the folds of ordinary CV. With `"timeslice"`, models were scored on rows they had been trained on.
 - Formula fits now draw their folds from the rows used in training. If you imputed missing values with `na.action = "na.pass"`, some rows were left out of every training fold. `subset`, or a function as `na.action`, could stop the fit.
 - `predict(se = TRUE)` now gives bounds for the `level` you ask for. At the default level of 0.95, they widen from 1.645 to 1.96 standard deviations on either side.
-- `caretStack()` with `aggregate_resamples = FALSE` now works after repeated CV and the bootstrap, instead of stopping.
+- `caretStack()` with `aggregate_resamples = FALSE` now works after repeated CV and the bootstrap, instead of stopping. By default, all predictions of a row stay in one fold.
 - `predict()` now works for a `caretStack` with a single original feature, instead of stopping.
 - `caretList()` now works with `method = "none"` in the training control, instead of stopping.
 
