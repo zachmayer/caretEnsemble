@@ -122,7 +122,7 @@ caretStack <- function(
     error = model$results,
     excluded_class_id = excluded_class_id,
     original_features = original_features,
-    aggregate_resamples = if (is.null(new_X)) aggregate_resamples # NULL if its rows aren't its models' rows
+    aggregate_resamples = aggregate_resamples[is.null(new_X)] # empty if its rows aren't its models' rows
   )
   class(out) <- "caretStack"
   out
@@ -325,7 +325,7 @@ set_excluded_class_id <- function(object, is_class) {
 #' @export
 # https://stats.stackexchange.com/a/61285
 wtd.sd <- function(x, w, na.rm = FALSE) {
-  stopifnot(is.numeric(x), is.numeric(w))
+  stopifnot(is.numeric(x), is.numeric(w), "'x' and 'w' must have the same length" = length(x) == length(w))
 
   if (na.rm) w[is.na(x)] <- NA # The weight of a missing value doesn't count
   w <- w / mean(w, na.rm = na.rm)
@@ -341,7 +341,7 @@ wtd.sd <- function(x, w, na.rm = FALSE) {
 # of what they predict for it, weighted by their importance in the stack. One column per outcome.
 model_spread <- function(object, imp, newdata, outcomes, aggregate_resamples) {
   if (is.null(newdata)) {
-    if (is.null(object$aggregate_resamples)) {
+    if (length(object$aggregate_resamples) == 0L) {
       stop("Please provide newdata: otherwise the bounds may belong to other rows than the predictions.", call. = FALSE)
     }
     # The rows that the stack's own resampling scored
