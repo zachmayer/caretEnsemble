@@ -31,7 +31,6 @@ travis_wait_*
 ^doc$
 ^Meta$
 ^revdep$
-^CRAN-SUBMISSION$
 check_package.R
 ^\.github$
 ^LICENSE\.md$

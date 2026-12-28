@@ -22,7 +22,6 @@
 ├── .gitignore
 ├── .lintr
 ├── .openhands_instructions
-├── CRAN-SUBMISSION
 ├── DESCRIPTION
 ├── LICENSE
 ├── LICENSE.md

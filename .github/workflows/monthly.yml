@@ -11,6 +11,7 @@ on:
       submit:
         description: Upload main to CRAN if every check passes. The maintainer still has to confirm CRAN's mail.
         type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,7 +54,7 @@ jobs:
 
   submit:
     needs: R-CMD-check
-    if: inputs.submit && github.ref == 'refs/heads/main'
+    if: inputs.submit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -64,4 +65,4 @@ jobs:
         with:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
-      - run: make cran
+      - run: test "$GITHUB_REF" = refs/heads/main && make submit-cran

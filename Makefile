@@ -22,7 +22,7 @@ help:
 	@echo "  readme                 Build readme"
 	@echo "  check-rev-dep          Run reverse dependencies check"
 	@echo "  check-many-preds       Check that caretList can predict on ~200 caret models"
-	@echo "  cran                   Upload to CRAN without asking. See RELEASE.md: monthly.yml checks first, then runs this"
+	@echo "  submit-cran            Upload to CRAN without asking. See RELEASE.md: monthly.yml checks first, then runs this"
 	@echo "  preview-site           Preview pkgdown site"
 	@echo "  project-tree.txt       Show a nice clean package directory, ignoring files you dont need to edit"
 	@echo "  clean                  Clean up generated files"
@@ -102,7 +102,7 @@ coverage: cobertura.xml coverage-report.html view-coverage coverage-test
 # build the manual strictly and catch any real Rd problems.
 MANUAL ?= TRUE
 
-# TRUE also asks CRAN: is this version new, was the last update long enough ago, do the URLs work? monthly.yml sets it
+# TRUE also asks CRAN: is this version new, was the last update over a week ago, do the URLs work? monthly.yml sets it
 # for the run that uploads. On other days a released version would fail for being on CRAN.
 REMOTE ?= FALSE
 
@@ -154,7 +154,7 @@ preview-site:
 
 .PHONY: check-rev-dep
 check-rev-dep:
-	Rscript -e "revdepcheck::revdep_check(num_workers = 4); s <- revdepcheck::revdep_summary(); print(s); stopifnot('we broke a package' = !any(vapply(s, function(x) identical(x[['status']], '-'), NA)))"
+	Rscript -e "revdepcheck::revdep_reset(); revdepcheck::revdep_check(num_workers = 4); s <- revdepcheck::revdep_summary(); print(s); stopifnot('we broke a package' = all(endsWith(vapply(s, '[[', '', 'status'), '+')))"
 
 .PHONY: check-many-preds
 check-many-preds:
@@ -162,9 +162,9 @@ check-many-preds:
 
 # Uploads this checkout in the maintainer's name, with cran-comments.md. CRAN then mails the maintainer a link, and does
 # nothing before it is confirmed. (devtools::submit_cran() does the same, but stops without a person at the keyboard.)
-.PHONY: cran
-cran:
-	Rscript -e "devtools:::upload_cran('.', pkgbuild::build('.', tempdir(), manual = TRUE))"
+.PHONY: submit-cran
+submit-cran:
+	Rscript -e "devtools:::upload_cran('.', pkgbuild::build('.', tempdir()))"
 
 .PHONY: dev-guide
 dev-guide:

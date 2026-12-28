@@ -1,7 +1,9 @@
 # Releasing caretEnsemble to CRAN
 
-1. On `main`: `Version:` in `DESCRIPTION` is higher than CRAN's, and `NEWS.md` and `cran-comments.md` say what changed.
-2. `make check-many-preds check-rev-dep` passes.
+1. `make check-many-preds check-rev-dep` passes.
+2. On `main`, `R-CMD-check` is green, `Version:` in `DESCRIPTION` is higher than CRAN's, `NEWS.md` says what changed, and
+   `cran-comments.md` is true of this version. CRAN wants at most one update every one to two months, and first a look at
+   [its own checks](https://cran.r-project.org/web/checks/check_results_caretEnsemble.html).
 3. `gh workflow run monthly.yml -f submit=true` checks `main` on five versions of R, R-devel included, and uploads it if
    all pass. It takes about an hour.
 4. **Only the maintainer can do this:** CRAN mails you a link. Open it and confirm. Until then, CRAN does nothing.
