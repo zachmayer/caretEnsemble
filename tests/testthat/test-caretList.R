@@ -417,3 +417,21 @@ testthat::test_that("predictors that share a name keep their position", {
     testthat::expect_identical(predict(models, x)$knn, predict(models$knn, x))
   }
 })
+
+testthat::test_that("prediction stops if a predictor is missing or misspelled", {
+  x <- iris[1L:3L]
+  gbm <- caretModelSpec("gbm", tuneLength = 1L, verbose = FALSE)
+  models <- caretList(x, iris$Petal.Width, tuneList = list(gbm = gbm))
+  names(x)[3L] <- "petal.length"
+  testthat::expect_error(predict(models, x), "Petal.Length", fixed = TRUE)
+})
+
+testthat::test_that("a model's own predictors replace the shared ones", {
+  x <- iris[1L:3L]
+  y <- iris$Petal.Width
+  own <- caretModelSpec("lm", x = x["Petal.Length"], trControl = list(savePredictions = "all"))
+  models <- caretList(x = x, y = y, tuneList = list(own = own))
+  expected <- unname(stats::fitted(stats::lm(y ~ x$Petal.Length)))
+  testthat::expect_equal(predict(models, x)$own, expected, tolerance = 1e-10)
+  testthat::expect_identical(models$own$control$method, "cv") # A partial list only updates the shared one
+})
