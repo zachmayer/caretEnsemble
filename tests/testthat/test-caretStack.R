@@ -617,9 +617,22 @@ testthat::test_that("a stack can be trained if a model lacks a prediction", {
 
 testthat::test_that("stacks saved by an earlier version still work", {
   old <- ens.reg
-  old$importance <- NULL
+  old[c("importance", "rows")] <- NULL
   testthat::expect_named(summary(old)$imp, names(models.reg))
   expect_all_finite(predict(old, X.reg, se = TRUE))
+  testthat::expect_s3_class(ggplot2::autoplot(old, X.reg), "ggplot")
+})
+
+testthat::test_that("autoplot pairs each residual with its own row", {
+  set.seed(42L)
+  split <- caret::trainControl("LGOCV", number = 1L)
+  models <- caretList(iris[1L:3L], iris$Petal.Width, methodList = c("lm", "knn"), tuneLength = 1L, trControl = split)
+  p <- ggplot2::autoplot(caretStack(models, method = "lm"), iris, xvars = c("Petal.Width", "Sepal.Width"))
+  residuals <- p[[3L]][[1L]]$data
+  testthat::expect_identical(residuals$Petal.Width, residuals$obs) # The outcome is in the training data too
+
+  # The disagreement is plotted at the median of the models: the mean, if there are two
+  testthat::expect_equal(p[[2L]][[2L]]$data$yhat, rowMeans(predict(models)), tolerance = 1e-10)
 })
 
 testthat::test_that("models scored on different rows can't be stacked", {

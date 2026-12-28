@@ -123,6 +123,7 @@ caretStack <- function(
     importance = permutationImportance(model, stats::na.omit(preds), normalize = FALSE),
     excluded_class_id = excluded_class_id,
     original_features = original_features,
+    rows = rows, # the row of the training data behind each row of the stack
     aggregate_resamples = aggregate_resamples[is.null(new_X)] # empty if its rows aren't its models' rows
   )
   class(out) <- "caretStack"
@@ -561,7 +562,7 @@ stackedTrainResiduals <- function(object, show_class_id = 2L) {
 #' is the residuals from the ensembled model plotted against fitted values.
 #' Middle left is a bar graph of the weights of the component models. Middle
 #' right is the disagreement in the residuals of the component models (unweighted)
-#' across the fitted values. Bottom left and bottom right are the plots of the
+#' across the median of their fitted values. Bottom left and bottom right are the plots of the
 #' residuals against two random or user specified variables. Note that the ensemble
 #' must have been trained with savePredictions = "final", which is required to
 #' get residuals from the stack for the plot.
@@ -578,6 +579,9 @@ stackedTrainResiduals <- function(object, show_class_id = 2L) {
 autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show_class_id = 2L, ...) {
   stopifnot(methods::is(object, "caretStack"))
   ensemble_data <- stackedTrainResiduals(object$ens_model, show_class_id = show_class_id)
+  if (!is.null(object$rows)) { # Stacks saved by an earlier version don't have them
+    data.table::set(ensemble_data, j = "rowIndex", value = object$rows[ensemble_data[["rowIndex"]]])
+  }
 
   # Performance metrics by model
   g1 <- plot(object) + ggplot2::labs(title = "Metric and SD For Component Models")
@@ -612,7 +616,7 @@ autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show
     ymin = min(.SD[["resid"]]),
     ymax = max(.SD[["resid"]]),
     yavg = stats::median(.SD[["resid"]]),
-    yhat = .SD[["pred"]][1L]
+    yhat = stats::median(.SD[["pred"]])
   ), by = "rowIndex"]
   g4 <- ggplot2::ggplot(sub_model_summary, ggplot2::aes(
     x = .data[["yhat"]],
@@ -629,7 +633,7 @@ autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show
       linewidth = I(1.1), color = I("red"), linetype = 2L
     ) +
     ggplot2::labs(
-      x = "Fitted Values", y = "Range of Resid.",
+      x = "Median Fitted Value", y = "Range of Resid.",
       title = "Model Disagreement Across Fitted Values"
     )
 
