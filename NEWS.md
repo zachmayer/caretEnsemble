@@ -10,6 +10,7 @@ Version 4.0.2 could give wrong results without a warning, so this release change
 
 ## Bug Fixes
 - `predict()` now matches the columns of new data by name. If they came in another order than in training, `glmnet`, `xgbTree`, `gbm`, `knn`, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected. If a training column is missing from the new data, or its name is misspelled, `xgbTree`, `gbm`, SVMs and some other models can still give wrong predictions, as before.
+- `caretEnsemble()` no longer predicts `NaN` for a row if every class gets 0 from the models chosen for it. The classes then get equal probabilities.
 - `caretStack()` and `caretEnsemble()` no longer pair predictions with the wrong outcomes. This happened to models trained with `LGOCV` (always for a single split), a small bootstrap, or a variant of either. Refit such stacks, unless your `trainControl()` had an `index`.
 - `defaultControl()` now uses the resampling `method` you ask for. Any method other than `"cv"` got the folds of ordinary CV. With `"timeslice"`, models were scored on rows they had been trained on.
 - Formula fits now draw their folds from the rows used in training. If you imputed missing values with `na.action = "na.pass"`, some rows were left out of every training fold. `subset`, or a function as `na.action`, could stop the fit.
