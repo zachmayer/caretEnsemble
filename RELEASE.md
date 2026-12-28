@@ -6,7 +6,8 @@
    [its own checks](https://cran.r-project.org/web/checks/check_results_caretEnsemble.html).
 3. `gh workflow run monthly.yml -f submit=true` checks `main` on five versions of R, R-devel included, and uploads it if
    all pass. It takes about an hour.
-4. **Only the maintainer can do this:** CRAN mails you a link. Open it and confirm. Until then, CRAN does nothing.
+4. **Only the maintainer can do this:** CRAN mails you a link. If you asked for this release, open it and confirm. (Anybody
+   can upload in your name.) Until then, CRAN does nothing.
 
 If CRAN asks for changes, make them, say how in `cran-comments.md`, raise `Version:`, and start again. Nothing is left
 to do once CRAN accepts: [its mirror](https://github.com/cran/caretEnsemble/tags) tags every version.

@@ -49,7 +49,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y tidy texlive-full
       - run: make check
         env:
-          REMOTE: ${{ inputs.submit && 'TRUE' || 'FALSE' }}
+          REMOTE: ${{ inputs.submit && matrix.config.r == 'devel' && 'TRUE' || 'FALSE' }}
 
   submit:
     needs: R-CMD-check
@@ -64,4 +64,6 @@ jobs:
         with:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
-      - run: make submit-cran
+      # Uploads main in the maintainer's name, with cran-comments.md. CRAN does nothing before the maintainer confirms
+      # its mail. (devtools::submit_cran() does the same, but stops without a person at the keyboard.)
+      - run: test "$GITHUB_REF" = refs/heads/main && Rscript -e "devtools:::upload_cran('.', pkgbuild::build('.', tempdir()))"
