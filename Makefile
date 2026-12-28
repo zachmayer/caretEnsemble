@@ -154,7 +154,7 @@ preview-site:
 
 .PHONY: check-rev-dep
 check-rev-dep:
-	Rscript -e "revdepcheck::revdep_reset(); revdepcheck::revdep_check(num_workers = 4); s <- revdepcheck::revdep_summary(); print(s); stopifnot('we broke a package' = all(endsWith(vapply(s, '[[', '', 'status'), '+')))"
+	Rscript -e "revdepcheck::revdep_reset(); revdepcheck::revdep_check(num_workers = 4); s <- revdepcheck::revdep_summary(); print(s); stopifnot('checked no package' = length(s) > 0, 'we broke a package' = all(endsWith(vapply(s, '[[', '', 'status'), '+')))"
 
 .PHONY: check-many-preds
 check-many-preds:
