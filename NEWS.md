@@ -9,7 +9,7 @@ Version 4.0.2 could give wrong results without a warning, so this release change
 - `summary()`, `plot()`, `autoplot()` and `extractMetric()` now label each model with its name in the `caretList` (e.g. the names given in `tuneList`), rather than its caret method (#443). Code that looks up `model_name` may need the new names.
 
 ## Bug Fixes
-- `predict()` now matches the columns of new data by name. If they came in another order than in training, `glmnet`, `xgbTree`, `gbm`, `knn`, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected.
+- `predict()` now matches the columns of new data by name. If they came in another order than in training, `glmnet`, `xgbTree`, `gbm`, `knn`, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected. `permutationImportance()` and `predict()` for a `greedyMSE()` model now match by name too.
 - `predict()` now stops if a training column is missing from the new data, or its name is misspelled. `gbm`, SVMs and some other models could give wrong predictions instead.
 - A model's own `x`, `data` or `tuneGrid` in `tuneList` now replaces the one given to `caretList()`. The two data frames were merged: a model with its own `x` was also trained on the columns of the shared `x`.
 - `caretEnsemble()` no longer predicts `NaN` for a row if every class gets 0 from the models chosen for it. The classes then get equal probabilities.

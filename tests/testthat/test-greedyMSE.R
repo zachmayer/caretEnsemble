@@ -236,6 +236,18 @@ testthat::test_that("a row that no model gives a chance gets equal probabilities
   testthat::expect_identical(unname(pred), rbind(c(0.0, 1.0, 0.0), 1.0 / 3.0))
 })
 
+testthat::test_that("predict matches columns by name, unless names are missing or repeat", {
+  X <- regression_data$X
+  model <- greedyMSE(X, regression_data$Y)
+  pred <- predict(model, X)
+  testthat::expect_identical(predict(model, X[, 5L:1L]), pred)
+  testthat::expect_identical(predict(model, unname(X)), pred)
+
+  colnames(X)[2L] <- "Feature1"
+  model <- greedyMSE(X, regression_data$Y)
+  testthat::expect_identical(predict(model, X), pred)
+})
+
 # More realistic test
 testthat::test_that("greedyMSE handles highly correlated predictors", {
   set.seed(123L)
