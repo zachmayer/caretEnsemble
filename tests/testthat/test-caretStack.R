@@ -302,11 +302,8 @@ testthat::test_that("caretStack errors if original features is provided, but new
     predict(stack_model),
     "original_features was specified, but newdata is not provided. Please provide newdata to use original features."
   )
-  # Calculate variable importance without newdata
-  testthat::expect_error(
-    caret::varImp(stack_model),
-    "original_features was specified, but newdata is not provided. Please provide newdata to use original features."
-  )
+  # Variable importance comes from the data that trained the stack, so it doesn't need newdata
+  testthat::expect_named(caret::varImp(stack_model), c(names(models.class), colnames(X.class)))
 })
 
 testthat::test_that("caretStack errors when original_features contains non-existent columns", {
@@ -543,10 +540,7 @@ testthat::test_that("prediction keeps the name of a single original feature", {
 })
 
 testthat::test_that("prediction bounds use both tails of the normal distribution", {
-  set.seed(42L)
-  imp <- caret::varImp(ens.reg, newdata = X.reg)
-  spread <- apply(predict(models.reg, X.reg), 1L, wtd.sd, w = imp)
-  set.seed(42L)
+  spread <- apply(predict(models.reg, X.reg), 1L, wtd.sd, w = caret::varImp(ens.reg))
   p <- predict(ens.reg, X.reg, se = TRUE, level = 0.95)
   testthat::expect_equal(p$upr - p$pred, stats::qnorm(0.975) * spread, tolerance = 1e-10)
   testthat::expect_equal(p$pred - p$lwr, stats::qnorm(0.975) * spread, tolerance = 1e-10)
@@ -558,10 +552,8 @@ testthat::test_that("prediction bounds compare the models class by class", {
     set.seed(42L)
     models <- caretList(x, y, methodList = c("lda", "rpart"), tuneLength = 3L)
     ens <- caretEnsemble(models)
-    set.seed(42L)
-    imp <- varImp(ens, newdata = x)
+    imp <- varImp(ens)
     model_weights <- tapply(imp, sub("_.*", "", names(imp)), sum)
-    set.seed(42L)
     p <- predict(ens, x, se = TRUE)
     for (class in levels(y)) {
       probs <- vapply(models, function(m) predict(m, x, type = "prob")[[class]], numeric(nrow(x)))
@@ -610,6 +602,24 @@ testthat::test_that("prediction bounds without new data belong to the row of the
 
   stack <- caretStack(models, x, y, method = "lm")
   testthat::expect_error(predict(stack, se = TRUE), "provide newdata")
+})
+
+testthat::test_that("prediction bounds of a row don't depend on the other rows", {
+  p <- predict(ens.reg, X.reg, se = TRUE)
+  testthat::expect_equal(predict(ens.reg, X.reg[7L, , drop = FALSE], se = TRUE), p[7L], tolerance = 1e-10)
+})
+
+testthat::test_that("a stack can be trained if a model lacks a prediction", {
+  models <- models.reg[c("glm", "rpart")]
+  models$glm$pred$pred[7L] <- NA
+  testthat::expect_named(varImp(caretStack(models, method = "lm")), names(models))
+})
+
+testthat::test_that("stacks saved by an earlier version still work", {
+  old <- ens.reg
+  old$importance <- NULL
+  testthat::expect_named(summary(old)$imp, names(models.reg))
+  expect_all_finite(predict(old, X.reg, se = TRUE))
 })
 
 testthat::test_that("models scored on different rows can't be stacked", {
