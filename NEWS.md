@@ -3,7 +3,7 @@
 Version 4.0.2 could give wrong results without a warning, so this release changes results.
 
 ## Major Changes
-- `caretStack()` and `caretEnsemble()` now stop if the models were scored on different rows. That can happen if you train them one by one, e.g. with `LGOCV`. Scripts that used to run may stop here: their stacks were wrong. Train the models together with `caretList()`, or give each the same `trainControl(index = ...)`.
+- `caretStack()` and `caretEnsemble()` now stop if the models were scored on different rows, and so does `predict()` for a `caretList` without `newdata`. That can happen if you train them one by one, e.g. with `LGOCV`. Scripts that used to run may stop here: their results were wrong. Train the models together with `caretList()`, or give each the same `trainControl(index = ...)`.
 - `caretEnsemble()` now stops if you pass case `weights`. It used to ignore them. `caretStack()` accepts weights if its model does.
 - `caretList()` now draws one set of resamples for all models if `trControl` has no `index`. A refit with the same seed can give other numbers than before.
 - `summary()`, `plot()`, `autoplot()` and `extractMetric()` now label each model with its name in the `caretList` (e.g. the names given in `tuneList`), rather than its caret method (#443). Code that looks up `model_name` may need the new names.

@@ -646,6 +646,7 @@ testthat::test_that("models scored on different rows can't be stacked", {
       caret::train(x, y, method = "knn", tuneLength = 1L, trControl = ctrl)
     )
     testthat::expect_error(caretStack(models, method = "lm"), "scored on different rows")
+    testthat::expect_error(predict(models), "scored on different rows")
   }
 
   # Those rows don't matter to a stack that is trained on new data
