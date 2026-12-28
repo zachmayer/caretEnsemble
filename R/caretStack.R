@@ -84,16 +84,12 @@ caretStack <- function(
     excluded_class_id = excluded_class_id,
     aggregate_resamples = aggregate_resamples
   )
-  if (!is.null(new_X)) {
-    stopifnot(nrow(preds) == nrow(new_X))
-  }
-
-  scored <- stats::complete.cases(preds) # Rows without a prediction don't count for the importance
 
   # Add original features to the stack if requested
   if (!is.null(original_features)) {
     preds <- cbind(preds, new_X[, original_features, with = FALSE])
   }
+  complete <- stats::complete.cases(preds)
 
   # Choose the target
   obs <- new_y
@@ -122,7 +118,8 @@ caretStack <- function(
     models = all.models,
     ens_model = model,
     error = model$results,
-    importance = permutationImportance(model, preds[scored], normalize = FALSE),
+    # Some models, such as SVMs, can't predict a row with a missing value
+    importance = permutationImportance(model, if (any(complete)) preds[complete] else preds, normalize = FALSE),
     excluded_class_id = excluded_class_id,
     original_features = original_features,
     rows = rows, # the row of the training data behind each row of the stack

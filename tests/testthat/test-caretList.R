@@ -332,7 +332,7 @@ testthat::test_that("caretList supports models that return an array or matrix", 
 
   # gam is chatty, so we need expect_warning and expect_output
   # gam/earth return matrix/array not vector
-  # stepLDA uses klaR and therefore needs X to be a matrix to predict correctly
+  # stepLDA can't subset a data.table
   model_names <- c("earth", "gam", "stepLDA")
   models <- testthat::expect_output(
     testthat::expect_warning(

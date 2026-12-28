@@ -32,9 +32,7 @@ caretPredict <- function(object, newdata = NULL, excluded_class_id = 1L, aggrega
     if (use_names) {
       newdata <- newdata[, features, with = FALSE] # Stops if one is missing
     }
-    if (any(object[["modelInfo"]][["library"]] %in% c("neuralnet", "klaR"))) {
-      newdata <- as.data.frame(newdata) # I hate some of these packages
-    }
+    newdata <- as.data.frame(newdata) # Some models can't subset a data.table
     if (is_class) {
       pred <- stats::predict(object, type = "prob", newdata = newdata, ...)
       stopifnot(is.data.frame(pred))

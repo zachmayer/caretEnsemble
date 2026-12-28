@@ -85,9 +85,7 @@ testthat::test_that("Regression predictions return correct output", {
 })
 
 testthat::test_that("Predictions are reproducible", {
-  set.seed(42L)
   p1 <- predict(ens.class, X.class, se = TRUE, level = 0.8)
-  set.seed(42L)
   p2 <- predict(ens.class, X.class, se = TRUE, level = 0.8)
 
   testthat::expect_equivalent(p1, p2)
@@ -613,6 +611,21 @@ testthat::test_that("a stack can be trained if a model lacks a prediction", {
   models <- models.reg[c("glm", "rpart")]
   models$glm$pred$pred[7L] <- NA
   testthat::expect_named(varImp(caretStack(models, method = "lm")), names(models))
+})
+
+testthat::test_that("a stack can be trained if it can't predict a row with a missing value", {
+  svm <- caret::getModelInfo("lm", regex = FALSE)[["lm"]]
+  svm$predict <- function(modelFit, newdata, submodels = NULL) {
+    stopifnot(!anyNA(newdata)) # kernlab's do the same
+    stats::predict(modelFit, newdata)
+  }
+  x <- iris[1L:3L]
+  models <- caretList(x[2L:3L], iris$Petal.Width, methodList = c("lm", "knn"))
+  x$Sepal.Length[7L] <- NA
+  stack <- suppressWarnings( # caret warns about the fold with that row
+    caretStack(models, new_X = x, new_y = iris$Petal.Width, method = svm, original_features = "Sepal.Length")
+  )
+  expect_all_finite(varImp(stack))
 })
 
 testthat::test_that("a stack can be trained if original features are missing", {

@@ -157,8 +157,6 @@ predict.caretList <- function(
   # If you want to ensemble models that were trained on different rows of data, use
   # newdata to predict on a common dataset so they can be ensembles.
   if (is.null(newdata)) check_same_rows(object, aggregate_resamples)
-  pred_rows <- vapply(preds, nrow, integer(1L))
-  stopifnot(pred_rows == pred_rows[1L])
 
   # Name the predictions
   for (i in seq_along(preds)) {
