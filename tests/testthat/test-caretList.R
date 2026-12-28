@@ -426,7 +426,7 @@ testthat::test_that("prediction stops if a predictor is missing or misspelled", 
   testthat::expect_error(predict(models, x), "Petal.Length", fixed = TRUE)
 })
 
-testthat::test_that("a model's own predictors replace the shared ones", {
+testthat::test_that("a model's own data frame replaces the shared one", {
   x <- iris[1L:3L]
   y <- iris$Petal.Width
   own <- caretModelSpec("lm", x = x["Petal.Length"], trControl = list(savePredictions = "all"))
@@ -434,4 +434,9 @@ testthat::test_that("a model's own predictors replace the shared ones", {
   expected <- unname(stats::fitted(stats::lm(y ~ x$Petal.Length)))
   testthat::expect_equal(predict(models, x)$own, expected, tolerance = 1e-10)
   testthat::expect_identical(models$own$control$method, "cv") # A partial list only updates the shared one
+
+  # The same goes for a grid, which may have another number of rows
+  own <- caretModelSpec("knn", tuneGrid = data.frame(k = 5L))
+  models <- caretList(x = x, y = y, tuneList = list(own = own), tuneGrid = data.frame(k = c(3L, 7L)))
+  testthat::expect_identical(models$own$results$k, 5L)
 })

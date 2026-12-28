@@ -615,12 +615,33 @@ testthat::test_that("a stack can be trained if a model lacks a prediction", {
   testthat::expect_named(varImp(caretStack(models, method = "lm")), names(models))
 })
 
+testthat::test_that("a stack can be trained if original features are missing", {
+  x <- iris[1L:3L]
+  models <- caretList(x["Petal.Length"], iris$Petal.Width, methodList = c("lm", "knn"))
+  x$Sepal.Length[c(TRUE, FALSE)] <- NA
+  x$Sepal.Width[c(FALSE, TRUE)] <- NA # So no row is complete
+  stack <- caretStack(
+    models,
+    new_X = x,
+    new_y = iris$Petal.Width,
+    method = "lm",
+    preProcess = "medianImpute",
+    original_features = c("Sepal.Length", "Sepal.Width")
+  )
+  expect_all_finite(varImp(stack))
+})
+
 testthat::test_that("stacks saved by an earlier version still work", {
   old <- ens.reg
   old[c("importance", "rows")] <- NULL
   testthat::expect_named(summary(old)$imp, names(models.reg))
   expect_all_finite(predict(old, X.reg, se = TRUE))
   testthat::expect_s3_class(ggplot2::autoplot(old, X.reg), "ggplot")
+
+  # One with original features needs its importance from the new data
+  old <- caretStack(models.reg, X.reg, Y.reg, method = "lm", original_features = "Sepal.Width")
+  old[c("importance", "rows")] <- NULL
+  expect_all_finite(predict(old, X.reg, se = TRUE))
 })
 
 testthat::test_that("autoplot pairs each residual with its own row", {

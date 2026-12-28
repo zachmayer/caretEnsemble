@@ -9,8 +9,9 @@
 \arguments{
 \item{object}{a \code{caretStack} object}
 
-\item{training_data}{The data used to train the ensemble. Required if xvars is not NULL
-Must be in the same row order as when the models were trained.}
+\item{training_data}{The data used to train the ensemble. Required if xvars is not NULL.
+It must have the rows that the models were trained on, in the same order: leave out any that
+\code{na.action} or \code{subset} dropped.}
 
 \item{xvars}{a vector of the names of x variables to plot against residuals}
 

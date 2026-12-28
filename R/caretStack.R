@@ -88,6 +88,8 @@ caretStack <- function(
     stopifnot(nrow(preds) == nrow(new_X))
   }
 
+  scored <- stats::complete.cases(preds) # Rows without a prediction don't count for the importance
+
   # Add original features to the stack if requested
   if (!is.null(original_features)) {
     preds <- cbind(preds, new_X[, original_features, with = FALSE])
@@ -120,7 +122,7 @@ caretStack <- function(
     models = all.models,
     ens_model = model,
     error = model$results,
-    importance = permutationImportance(model, stats::na.omit(preds), normalize = FALSE),
+    importance = permutationImportance(model, preds[scored], normalize = FALSE),
     excluded_class_id = excluded_class_id,
     original_features = original_features,
     rows = rows, # the row of the training data behind each row of the stack
@@ -231,7 +233,8 @@ predict.caretStack <- function(
   # IF return_class_only, factor of class levels
   # ELSE, data.table of predictions
   if (se) {
-    std_error <- model_spread(object, varImp(object), newdata, names(meta_preds), aggregate_resamples)
+    imp_data <- if (is.null(object$importance)) newdata # A stack saved by an earlier version
+    std_error <- model_spread(object, varImp(object, imp_data), newdata, names(meta_preds), aggregate_resamples)
     std_error <- drop(stats::qnorm((1.0 + level) / 2.0) * std_error)
     meta_preds <- if (ncol(meta_preds) == 1L) meta_preds[[1L]] else meta_preds
     out <- data.table::data.table(
@@ -552,8 +555,9 @@ stackedTrainResiduals <- function(object, show_class_id = 2L) {
 #' @description This function provides a more robust series of diagnostic plots
 #' for a caretEnsemble object.
 #' @param object a \code{caretStack} object
-#' @param training_data The data used to train the ensemble. Required if xvars is not NULL
-#' Must be in the same row order as when the models were trained.
+#' @param training_data The data used to train the ensemble. Required if xvars is not NULL.
+#' It must have the rows that the models were trained on, in the same order: leave out any that
+#' \code{na.action} or \code{subset} dropped.
 #' @param xvars a vector of the names of x variables to plot against residuals
 #' @param show_class_id For classification only: which class level to show on the plot
 #' @param ... ignored

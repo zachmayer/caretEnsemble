@@ -22,7 +22,7 @@ normalize_to_one <- function(x) {
 #' @return A numeric scalar.
 #' @keywords internal
 mae <- function(a, b) {
-  mean(abs(a - b))
+  mean(abs(a - b), na.rm = TRUE)
 }
 
 #' @title Shuffled MAE
@@ -88,7 +88,7 @@ permutationImportance <- function(
   normalize = TRUE) {
   # Checks
   stopifnot(
-    methods::is(model, "train") || methods::is(model, "caretStack"),
+    methods::is(model, "train"),
     methods::is(newdata, "data.frame")
   )
 
@@ -99,10 +99,6 @@ permutationImportance <- function(
   # Error of the original model.
   # This is the baseline for computing importance
   preds_orig <- as.matrix(caretPredict(model, newdata, excluded_class_id = 0L))
-  stopifnot(
-    is.numeric(preds_orig),
-    is.finite(preds_orig)
-  )
 
   # Error of shuffled variables
   mae_vars <- shuffled_mae(model, newdata, preds_orig, shuffle_idx)

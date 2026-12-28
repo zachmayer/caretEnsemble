@@ -33,7 +33,7 @@ caretPredict <- function(object, newdata = NULL, excluded_class_id = 1L, aggrega
       newdata <- newdata[, features, with = FALSE] # Stops if one is missing
     }
     if (any(object[["modelInfo"]][["library"]] %in% c("neuralnet", "klaR"))) {
-      newdata <- as.matrix(newdata) # I hate some of these packages
+      newdata <- as.data.frame(newdata) # I hate some of these packages
     }
     if (is_class) {
       pred <- stats::predict(object, type = "prob", newdata = newdata, ...)
@@ -95,9 +95,8 @@ caretTrain <- function(local_args, global_args, continue_on_fail = FALSE, trim =
   stopifnot(is.logical(aggregate_resamples), length(aggregate_resamples) == 1L)
   # Update globals with locals, which allows locals to be partial. But a model's own data frame
   # replaces the shared one whole: modifyList would keep the shared columns too.
+  global_args[names(Filter(is.data.frame, local_args))] <- NULL
   model_args <- utils::modifyList(global_args, local_args)
-  own_data <- Filter(is.data.frame, local_args)
-  model_args[names(own_data)] <- own_data
   # train.formula inspects na.action before evaluating the call.
   if (is.function(model_args$na.action)) model_args$na.action <- call("quote", model_args$na.action)
 

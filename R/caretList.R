@@ -1,4 +1,4 @@
-table #' Create a list of several train models from the caret package
+#' Create a list of several train models from the caret package
 #'
 #' Build a list of train objects suitable for ensembling using the \code{\link{caretStack}}
 #' function.
