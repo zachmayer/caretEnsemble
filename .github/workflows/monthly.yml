@@ -45,8 +45,7 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
       # Full TeX Live (not TinyTeX) so the PDF manual builds with every LaTeX
       # package already present -- no on-demand tlmgr installs to flake on
-      # R-devel around the spring TeX Live rollover. MANUAL defaults to TRUE in
-      # the Makefile, so every R version (devel included) builds the manual.
+      # R-devel around the spring TeX Live rollover.
       - run: sudo apt-get update && sudo apt-get install -y tidy texlive-full
       - run: make check
         env:
@@ -65,4 +64,4 @@ jobs:
         with:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
-      - run: test "$GITHUB_REF" = refs/heads/main && make submit-cran
+      - run: make submit-cran
