@@ -7,6 +7,10 @@ on:
   schedule:
     - cron: '0 0 1 * *'
   workflow_dispatch:
+    inputs:
+      submit:
+        description: Upload main to CRAN if every check passes. The maintainer still has to confirm CRAN's mail.
+        type: boolean
 
 permissions:
   contents: read
@@ -44,3 +48,20 @@ jobs:
       # the Makefile, so every R version (devel included) builds the manual.
       - run: sudo apt-get update && sudo apt-get install -y tidy texlive-full
       - run: make check
+        env:
+          REMOTE: ${{ inputs.submit && 'TRUE' || 'FALSE' }}
+
+  submit:
+    needs: R-CMD-check
+    if: inputs.submit && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-pandoc@v2.14.1
+      - uses: r-lib/actions/setup-r@v2.14.1
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2.14.1
+      - run: make cran

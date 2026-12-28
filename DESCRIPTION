@@ -30,7 +30,6 @@ Suggests:
     nnet,
     randomForest,
     rmarkdown,
-    rhub,
     rpart,
     spelling,
     testthat,

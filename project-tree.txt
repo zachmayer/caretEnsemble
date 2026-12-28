@@ -17,7 +17,6 @@
 │       ├── openhands-resolver.yml
 │       ├── pkgdown.yaml
 │       ├── recheck.yml
-│       ├── rhub.yaml
 │       ├── test-coverage.yaml
 │       └── tests.yaml
 ├── .gitignore

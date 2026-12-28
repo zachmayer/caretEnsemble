@@ -83,9 +83,9 @@ install.packages("caretEnsemble")
 devtools::install_github("zachmayer/caretEnsemble")
 ```
 
-There are also tagged versions of caretEnsemble on github you can install via devtools. For example, to install the [previous release of caretEnsemble](https://github.com/zachmayer/caretEnsemble/releases/) use:
+There are also tagged versions of caretEnsemble on github you can install via devtools. For example, to install the [previous release of caretEnsemble](https://github.com/cran/caretEnsemble/tags) use:
 ```{r, eval=FALSE}
-devtools::install_github("zachmayer/caretEnsemble@2.0.3")
+devtools::install_github("cran/caretEnsemble@2.0.3")
 ```
 This is useful if the latest release breaks some aspect of your workflow. caretEnsemble is pure R with no compilation, so this command will work in a variety of environments.
 
