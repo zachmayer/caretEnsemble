@@ -7,10 +7,10 @@
 There were no ERRORs, WARNINGs, or NOTEs
 
 ## Reverse dependencies
-We ran R CMD check on all 5 reverse dependencies on CRAN with this version: MFF, riskutility, SLOS, spect and writeAlizer.
+We ran R CMD check on all 4 reverse dependencies on CRAN with this version: MFF, riskutility, spect and writeAlizer.
 
  * We saw 0 new problems
- * One example of riskutility needs misc3d, which does not load on our machine (no X11). It stops with caretEnsemble 4.0.2 too. The other examples and the tests pass.
+ * One example and four tests of riskutility need simPop or clue, which we did not have. They stop with caretEnsemble 4.0.2 too. All tests of `mqs()`, its only function that uses caretEnsemble, pass.
 
 ## Changes
 This release fixes errors in resampling, stacking and prediction. Several of them gave wrong results without a warning, so results change for some users.
