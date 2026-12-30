@@ -75,7 +75,7 @@ print(summary(model_list_big))
 lattice::xyplot(caret::resamples(model_list))
 ```
     
-As you can see from this plot, the glmnet model is better for 4 out of 5 resamples, and the AUCs of these 2 models are only loosely correlated.
+As you can see from this plot, the `glmnet` model is better for 4 out of 5 resamples, and the AUCs of these 2 models are only loosely correlated.
 
 We can confirm the 2 model"s correlation with the `modelCor` function from caret (caret has a lot of convenient functions for analyzing lists of models):
 ```{r}
