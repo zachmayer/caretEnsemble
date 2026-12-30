@@ -23,11 +23,6 @@ help:
 	@echo "  readme                 Build readme"
 	@echo "  check-rev-dep          Run reverse dependencies check"
 	@echo "  check-many-preds       Check that caretList can predict on ~200 caret models"
-	@echo "  check-win              Run R CMD on the winbuilder service from CRAN"
-	@echo "  check-rhub             Run R CMD on the rhub service"
-	@echo "  release                Prepare release: run all checks, then open the release checklist issue"
-	@echo "  submit-cran            Submit to CRAN (requires the release checklist issue to be closed)"
-	@echo "  post-release           After CRAN accepts + you merge to main: GitHub release + dev-version bump"
 	@echo "  preview-site           Preview pkgdown site"
 	@echo "  project-tree.txt       Show a nice clean package directory, ignoring files you dont need to edit"
 	@echo "  clean                  Clean up generated files"
@@ -101,16 +96,11 @@ view-coverage: coverage-report.html
 .PHONY: coverage
 coverage: cobertura.xml coverage-report.html view-coverage coverage-test
 
-# Build the PDF manual during check by default. The monthly workflow overrides
-# this to FALSE for the R-devel job only: there the PDF build exercises
-# R-devel's transient LaTeX toolchain, not the package. release + oldrel still
-# build the manual strictly and catch any real Rd problems.
-MANUAL ?= TRUE
-
+# document = FALSE: check man/ and NAMESPACE as they are in git, because a release uploads those.
+# remote = FALSE: a version that is on CRAN already would fail. monthly.yml asks CRAN right before an upload.
 .PHONY: check
 check:
-	Rscript -e "devtools::check(cran = FALSE, remote = TRUE, manual = $(MANUAL), force_suggests = TRUE, error_on = 'note')"
-	Rscript -e "devtools::check(cran = TRUE , remote = TRUE, manual = $(MANUAL), force_suggests = TRUE, error_on = 'note')"
+	Rscript -e "check <- devtools::check(document = FALSE, cran = TRUE, incoming = TRUE, remote = FALSE, manual = TRUE, force_suggests = TRUE, error_on = 'note'); stopifnot('the check broke off' = check[['status']] == 0)"
 
 .PHONY: url-check
 url-check:
@@ -160,43 +150,11 @@ preview-site:
 
 .PHONY: check-rev-dep
 check-rev-dep:
-	Rscript -e "revdepcheck:::revdep_check(num_workers = 4); revdepcheck::revdep_summary() "
+	Rscript -e "revdepcheck::revdep_reset(); revdepcheck::revdep_check(num_workers = 4); s <- revdepcheck::revdep_summary(); print(s); stopifnot('checked no package' = length(s) > 0, 'a package did not pass' = all(vapply(s, '[[', '', 'status') == '+'))"
 
 .PHONY: check-many-preds
 check-many-preds:
 	Rscript inst/data-raw/test-all_models.R
-
-.PHONY: check-win
-check-win:
-	Rscript -e "devtools::check_win_devel()"
-	Rscript -e "devtools::check_win_release()"
-	Rscript -e "devtools::check_win_oldrelease()"
-
-.PHONY: check-rhub
-check-rhub:
-	Rscript -e "rhub::rhub_check(platforms = 'linux')"
-
-.PHONY: release
-release: update-deps readme check url-check check-many-preds check-rev-dep check-rhub check-win
-	Rscript -e 'usethis::use_release_issue(version = as.character(read.dcf("DESCRIPTION")[, "Version"]))'
-
-.PHONY: submit-cran
-submit-cran:
-	echo "devtools::submit_cran()"
-	R --no-save --quiet --interactive
-
-.PHONY: post-release
-post-release:
-	@curr_branch="$$(git rev-parse --abbrev-ref HEAD)"; \
-	if [ "$$curr_branch" != "main" ]; then echo "ERROR: post-release must run on 'main' (current: $$curr_branch)."; exit 1; fi; \
-	if [ -n "$$(git status --porcelain)" ]; then echo "ERROR: working tree is not clean."; exit 1; fi; \
-	git fetch --quiet origin main; \
-	if [ "$$(git rev-parse HEAD)" != "$$(git rev-parse origin/main)" ]; then echo "ERROR: local main is not level with origin/main -- pull first."; exit 1; fi
-	Rscript -e "usethis::use_github_release()"
-	git switch -c bump-dev-version
-	Rscript -e "usethis::use_dev_version(push = FALSE)"
-	git push -u origin bump-dev-version
-	gh pr create --fill --title "Use dev version"
 
 .PHONY: dev-guide
 dev-guide:
