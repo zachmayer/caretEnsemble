@@ -84,9 +84,6 @@ caretStack <- function(
     excluded_class_id = excluded_class_id,
     aggregate_resamples = aggregate_resamples
   )
-  if (!is.null(new_X)) {
-    stopifnot(nrow(preds) == nrow(new_X))
-  }
 
   # Add original features to the stack if requested
   if (!is.null(original_features)) {
@@ -120,8 +117,14 @@ caretStack <- function(
     models = all.models,
     ens_model = model,
     error = model$results,
+    # Some models, such as SVMs, can't predict a row with a missing value
+    importance = tryCatch(
+      permutationImportance(model, preds, normalize = FALSE),
+      error = function(e) permutationImportance(model, stats::na.omit(preds), normalize = FALSE)
+    ),
     excluded_class_id = excluded_class_id,
     original_features = original_features,
+    rows = rows, # the row of the training data behind each row of the stack
     aggregate_resamples = aggregate_resamples[is.null(new_X)] # empty if its rows aren't its models' rows
   )
   class(out) <- "caretStack"
@@ -137,8 +140,7 @@ caretStack <- function(
 #' @param se logical, should prediction errors be produced? Default is false. They show how much the models
 #' disagree about each class, or about the outcome for regression: the weighted standard deviation of their predictions,
 #' scaled to \code{level}. They are not prediction intervals: at a \code{level} of 0.95, they need not cover 95\% of the
-#' outcomes. Each model's weight is its importance on \code{newdata}, so a row's bounds depend on the other rows and on
-#' the random seed.
+#' outcomes. Each model's weight is its importance on the data that trained the stack.
 #' @param level width of the bounds: 0.95 puts them 1.96 standard deviations from the prediction
 #' @param excluded_class_id Which class to exclude from predictions. Note that if the caretStack
 #' was trained with an excluded_class_id, that class is ALWAYS excluded from the predictions from the
@@ -199,8 +201,7 @@ predict.caretStack <- function(
 
   # Get predictions from the submodels on the new data
   # We need theres if there's newdata, for passing the base model predictions to the stack model
-  # We also need these if we're calculting standard errors for the predictions
-  if (!is.null(newdata) || se) {
+  if (!is.null(newdata)) {
     sub_model_preds <- stats::predict(
       object$models,
       newdata = newdata,
@@ -231,8 +232,8 @@ predict.caretStack <- function(
   # IF return_class_only, factor of class levels
   # ELSE, data.table of predictions
   if (se) {
-    imp <- permutationImportance(object$ens_model, sub_model_preds)
-    std_error <- model_spread(object, imp, newdata, names(meta_preds), aggregate_resamples)
+    imp_data <- if (is.null(object$importance)) newdata # A stack saved by an earlier version
+    std_error <- model_spread(object, varImp(object, imp_data), newdata, names(meta_preds), aggregate_resamples)
     std_error <- drop(stats::qnorm((1.0 + level) / 2.0) * std_error)
     meta_preds <- if (ncol(meta_preds) == 1L) meta_preds[[1L]] else meta_preds
     out <- data.table::data.table(
@@ -430,13 +431,16 @@ print.summary.caretStack <- function(x, ...) {
 #' @title Variable importance for caretStack
 #' @description This is a function to extract variable importance from a caretStack.
 #' @param object An object of class caretStack
-#' @param newdata the data to use for computing importance. If NULL, will use the stacked predictions from the models
+#' @param newdata the data to use for computing importance. If NULL, will use the data that trained the stack
 #' @param normalize a logical indicating whether to normalize the importances to sum to one.
 #' @param ... passed to predict.caretList
 #' @importFrom caret varImp
 #' @method varImp caretStack
 #' @export
 varImp.caretStack <- function(object, newdata = NULL, normalize = TRUE, ...) {
+  if (is.null(newdata) && !is.null(object$importance)) { # Stacks saved by an earlier version don't have it
+    return(if (normalize) normalize_to_one(object$importance) else object$importance)
+  }
   # Make sure newdata is not NULL when original features is not NULL
   check_original_features(object$original_features, newdata, training = FALSE)
   preds <- predict.caretList(object$models, newdata = newdata, excluded_class_id = object$excluded_class_id, ...)
@@ -550,8 +554,9 @@ stackedTrainResiduals <- function(object, show_class_id = 2L) {
 #' @description This function provides a more robust series of diagnostic plots
 #' for a caretEnsemble object.
 #' @param object a \code{caretStack} object
-#' @param training_data The data used to train the ensemble. Required if xvars is not NULL
-#' Must be in the same row order as when the models were trained.
+#' @param training_data The data used to train the ensemble. Required if xvars is not NULL.
+#' It must have the rows that the models were trained on, or \code{new_X} if the stack was trained on it,
+#' in the same order: leave out any that \code{na.action} or \code{subset} dropped.
 #' @param xvars a vector of the names of x variables to plot against residuals
 #' @param show_class_id For classification only: which class level to show on the plot
 #' @param ... ignored
@@ -560,7 +565,7 @@ stackedTrainResiduals <- function(object, show_class_id = 2L) {
 #' is the residuals from the ensembled model plotted against fitted values.
 #' Middle left is a bar graph of the weights of the component models. Middle
 #' right is the disagreement in the residuals of the component models (unweighted)
-#' across the fitted values. Bottom left and bottom right are the plots of the
+#' across the median of their fitted values. Bottom left and bottom right are the plots of the
 #' residuals against two random or user specified variables. Note that the ensemble
 #' must have been trained with savePredictions = "final", which is required to
 #' get residuals from the stack for the plot.
@@ -577,6 +582,9 @@ stackedTrainResiduals <- function(object, show_class_id = 2L) {
 autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show_class_id = 2L, ...) {
   stopifnot(methods::is(object, "caretStack"))
   ensemble_data <- stackedTrainResiduals(object$ens_model, show_class_id = show_class_id)
+  if (!is.null(object$rows)) { # Stacks saved by an earlier version don't have them
+    data.table::set(ensemble_data, j = "rowIndex", value = object$rows[ensemble_data[["rowIndex"]]])
+  }
 
   # Performance metrics by model
   g1 <- plot(object) + ggplot2::labs(title = "Metric and SD For Component Models")
@@ -611,7 +619,7 @@ autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show
     ymin = min(.SD[["resid"]]),
     ymax = max(.SD[["resid"]]),
     yavg = stats::median(.SD[["resid"]]),
-    yhat = .SD[["pred"]][1L]
+    yhat = stats::median(.SD[["pred"]])
   ), by = "rowIndex"]
   g4 <- ggplot2::ggplot(sub_model_summary, ggplot2::aes(
     x = .data[["yhat"]],
@@ -628,7 +636,7 @@ autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show
       linewidth = I(1.1), color = I("red"), linetype = 2L
     ) +
     ggplot2::labs(
-      x = "Fitted Values", y = "Range of Resid.",
+      x = "Median Fitted Value", y = "Range of Resid.",
       title = "Model Disagreement Across Fitted Values"
     )
 

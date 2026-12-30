@@ -332,7 +332,7 @@ testthat::test_that("caretList supports models that return an array or matrix", 
 
   # gam is chatty, so we need expect_warning and expect_output
   # gam/earth return matrix/array not vector
-  # stepLDA uses klaR and therefore needs X to be a matrix to predict correctly
+  # stepLDA can't subset a data.table
   model_names <- c("earth", "gam", "stepLDA")
   models <- testthat::expect_output(
     testthat::expect_warning(
@@ -416,4 +416,27 @@ testthat::test_that("predictors that share a name keep their position", {
     models <- caretList(x, iris$Petal.Width, methodList = "knn", tuneLength = 1L)
     testthat::expect_identical(predict(models, x)$knn, predict(models$knn, x))
   }
+})
+
+testthat::test_that("prediction stops if a predictor is missing or misspelled", {
+  x <- iris[1L:3L]
+  gbm <- caretModelSpec("gbm", tuneLength = 1L, verbose = FALSE)
+  models <- caretList(x, iris$Petal.Width, tuneList = list(gbm = gbm))
+  names(x)[3L] <- "petal.length"
+  testthat::expect_error(predict(models, x), "Petal.Length", fixed = TRUE)
+})
+
+testthat::test_that("a model's own data frame replaces the shared one", {
+  x <- iris[1L:3L]
+  y <- iris$Petal.Width
+  own <- caretModelSpec("lm", x = x["Petal.Length"], trControl = list(savePredictions = "all"))
+  models <- caretList(x = x, y = y, tuneList = list(own = own))
+  expected <- unname(stats::fitted(stats::lm(y ~ x$Petal.Length)))
+  testthat::expect_equal(predict(models, x)$own, expected, tolerance = 1e-10)
+  testthat::expect_identical(models$own$control$method, "cv") # A partial list only updates the shared one
+
+  # The same goes for a grid, which may have another number of rows
+  own <- caretModelSpec("knn", tuneGrid = data.frame(k = 5L))
+  models <- caretList(x = x, y = y, tuneList = list(own = own), tuneGrid = data.frame(k = c(3L, 7L)))
+  testthat::expect_identical(models$own$results$k, 5L)
 })

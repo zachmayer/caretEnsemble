@@ -22,7 +22,7 @@ normalize_to_one <- function(x) {
 #' @return A numeric scalar.
 #' @keywords internal
 mae <- function(a, b) {
-  mean(abs(a - b))
+  mean(abs(a - b), na.rm = TRUE)
 }
 
 #' @title Shuffled MAE
@@ -32,7 +32,7 @@ mae <- function(a, b) {
 #' @param shuffle_idx A vector of shuffled indices.
 #' @return A numeric vector of mean absolute errors.
 #' @keywords internal
-shuffled_mae <- function(model, original_data, target, pred_type, shuffle_idx) {
+shuffled_mae <- function(model, original_data, target, shuffle_idx) {
   # Make a copy of the data, since we'll be shuffling it
   # If this process dies partway through, we don't want
   # to have randomly modidifed the original data in place
@@ -51,12 +51,8 @@ shuffled_mae <- function(model, original_data, target, pred_type, shuffle_idx) {
     new_var <- shuffled_data[[var]]
 
     data.table::set(original_data, j = var, value = new_var)
-    new_preds <- as.matrix(stats::predict(model, original_data, type = pred_type))
+    new_preds <- as.matrix(caretPredict(model, original_data, excluded_class_id = 0L))
     data.table::set(original_data, j = var, value = old_var)
-
-    if (anyNA(new_preds)) { # This shoudn't happen, but it does with rpart.
-      new_preds[is.na(new_preds)] <- 0.0
-    }
 
     mae(new_preds, target)
   }, numeric(1L))
@@ -92,26 +88,20 @@ permutationImportance <- function(
   normalize = TRUE) {
   # Checks
   stopifnot(
-    methods::is(model, "train") || methods::is(model, "caretStack"),
+    methods::is(model, "train"),
     methods::is(newdata, "data.frame")
   )
 
-  is_class <- isClassifier(model)
-  pred_type <- ifelse(is_class, "prob", "raw")
-
+  newdata <- data.table::as.data.table(newdata)
   N <- nrow(newdata)
   shuffle_idx <- sample.int(N)
 
   # Error of the original model.
   # This is the baseline for computing importance
-  preds_orig <- as.matrix(stats::predict(model, newdata, type = pred_type))
-  stopifnot(
-    is.numeric(preds_orig),
-    is.finite(preds_orig)
-  )
+  preds_orig <- as.matrix(caretPredict(model, newdata, excluded_class_id = 0L))
 
   # Error of shuffled variables
-  mae_vars <- shuffled_mae(model, newdata, preds_orig, pred_type, shuffle_idx)
+  mae_vars <- shuffled_mae(model, newdata, preds_orig, shuffle_idx)
 
   # Error from random predictions with no model
   # This is sort of the intercept.

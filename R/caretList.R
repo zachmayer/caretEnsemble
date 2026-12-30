@@ -1,4 +1,4 @@
-table #' Create a list of several train models from the caret package
+#' Create a list of several train models from the caret package
 #'
 #' Build a list of train objects suitable for ensembling using the \code{\link{caretStack}}
 #' function.
@@ -156,8 +156,7 @@ predict.caretList <- function(
   # caretPredict will make sure the rows are sorted by the original row order
   # If you want to ensemble models that were trained on different rows of data, use
   # newdata to predict on a common dataset so they can be ensembles.
-  pred_rows <- vapply(preds, nrow, integer(1L))
-  stopifnot(pred_rows == pred_rows[1L])
+  if (is.null(newdata)) check_same_rows(object, aggregate_resamples)
 
   # Name the predictions
   for (i in seq_along(preds)) {
