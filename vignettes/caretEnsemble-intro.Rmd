@@ -104,7 +104,7 @@ p <- predict(greedy_ensemble, newdata = head(testing), excluded_class_id = 0L)
 knitr::kable(p, format = "markdown")
 ```
 
-We can also use varImp to extract the variable importances from each member of the ensemble, as well as the final ensemble model:
+We can also use `varImp` to see how much each model counts in the ensemble:
 ```{r}
 round(caret::varImp(greedy_ensemble), 4L)  # nolint: namespace_linter. Not attached in vignettes.
 ```
@@ -119,7 +119,7 @@ CF <- coef(glm_ensemble$ens_model$finalModel)[-1L]
 print(CF / sum(CF))
 ```
 
-Note that `glm_ensemble$ens_model` is a regular caret object of class `train`. The glm-weighted model weights (glm vs rpart) and test-set AUCs are extremely similar to the caretEnsemble greedy optimization.
+Note that `glm_ensemble$ens_model` is a regular caret object of class `train`. The glm-weighted model weights (`glmnet` vs `rpart`) and test-set AUCs are extremely similar to the caretEnsemble greedy optimization.
 
 We can also use more sophisticated ensembles than simple linear weights, but these models are much more susceptible to over-fitting, and generally require large sets of resamples to train on (n=50 or higher for bootstrap samples). Lets try one anyways:
 ```{r}

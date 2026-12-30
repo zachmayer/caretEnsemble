@@ -47,11 +47,11 @@ print(ens)
 print(summary(ens))
 ```
 
-```{r, fig.alt="A dot and whisker plot of ROC for glmnet, rpart, and an ensemble. The ensemble has the highest ROC and is slighly better than the glmnet. The rpart model is bad."}
+```{r, fig.alt="A dot and whisker plot of the accuracy of an ensemble, rf, and rpart. The ensemble and the rf are equally good. The rpart model is worse."}
 plot(ens)
 ```
 
-```{r, fig.alt="A 4-panel plot for glmnet, rpart, and an ensemble. The ensemble has the highest ROC and is slighly better than the glmnet. The rpart model is bad. The glmnet has the highest weight, and the residuals look biased."}
+```{r, fig.alt="A 4-panel plot for an ensemble, rf, and rpart: their accuracy, the residuals of the ensemble, the weights of the models, and how much the models disagree."}
 ggplot2::autoplot(ens)  # nolint: namespace_linter. Not attached in vignettes.
 ```
 
