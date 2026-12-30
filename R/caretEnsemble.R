@@ -14,9 +14,8 @@
 #' values of mtry, you must build a model for each value of mtry. If you
 #' use several values of mtry in one train model, (e.g. tuneGrid =
 #' expand.grid(.mtry=2:5)), caret will select the best value of mtry
-#' before we get a chance to include it in the ensemble. By default,
-#' RMSE is used to ensemble regression models, and AUC is used to ensemble
-#' Classification models.
+#' before we get a chance to include it in the ensemble. The weights
+#' minimize the RMSE. For classes, that is the RMSE of their probabilities.
 #' @param all.models an object of class caretList
 #' @param excluded_class_id The integer level to exclude from binary classification or multiclass problems.
 #' By default no classes are excluded, as the greedy optimizer requires all classes because it cannot

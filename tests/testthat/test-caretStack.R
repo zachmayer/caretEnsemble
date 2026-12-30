@@ -95,7 +95,7 @@ testthat::test_that("caretStack handles missing data correctly", {
   ens.reg.subset <- caretEnsemble::caretStack(models.reg[2L:3L], method = "lm")
 
   X_reg_na <- X.reg
-  X_reg_na[sample.int(nrow(X_reg_na), 20L), sample.int(ncol(X_reg_na) - 1L, 1L)] <- NA
+  X_reg_na[sample.int(nrow(X_reg_na), 20L), "Petal.Length"] <- NA
 
   pred.reg <- predict(ens.reg.subset, newdata = X_reg_na)
   testthat::expect_identical(nrow(pred.reg), nrow(X_reg_na))
@@ -641,8 +641,7 @@ testthat::test_that("a stack can be trained if original features are missing", {
     preProcess = "medianImpute",
     original_features = c("Sepal.Length", "Sepal.Width")
   )
-  imp <- varImp(stack)
-  testthat::expect_gt(sum(imp[c("lm", "knn")]), 0.9) # From that row alone, all four would be equal
+  testthat::expect_gt(varImp(stack)[["knn"]], 0.5) # From that row alone, all four would be equal
 })
 
 testthat::test_that("stacks saved by an earlier version still work", {
