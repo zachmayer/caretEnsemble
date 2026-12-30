@@ -1,5 +1,4 @@
 ## Test environments
-* local M2 mac, R 4.6.2
 * R CMD CHECK github actions: mac (R-release), windows (R-release, R-devel)
 * R CMD CHECK github actions: linux (R-release, R-devel, R-oldrelease)
 

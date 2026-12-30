@@ -13,6 +13,7 @@ help:
 	@echo "  coverage               Generate coverage reports"
 	@echo "  view-coverage          View coverage report"
 	@echo "  check                  Run R CMD check locally"
+	@echo "  url-check              Check that URLs in the package resolve (part of release)"
 	@echo "  fix-style              Auto style the code"
 	@echo "  lint                   Check the code for lint"
 	@echo "  actionlint            Check GitHub Actions workflows for lint"
@@ -39,7 +40,7 @@ install:
 	gh auth setup-git
 	Rscript -e "if (!requireNamespace('pak', quietly = TRUE)) install.packages('pak')"
 	Rscript -e "pak::local_install_dev_deps()"
-	Rscript -e "pak::pak('r-lib/revdepcheck')"
+	Rscript -e "pak::pak(c('r-lib/revdepcheck', 'urlchecker'))"
 	Rscript -e "libs <- unique(unlist(lapply(caret::getModelInfo(), function(m) m[['library']]))); avail <- rownames(available.packages(repos = 'https://cloud.r-project.org')); m <- setdiff(intersect(libs, avail), rownames(installed.packages())); if (length(m)) install.packages(m, repos = 'https://cloud.r-project.org')"
 	Rscript -e "devtools::install()"
 
@@ -95,14 +96,15 @@ view-coverage: coverage-report.html
 .PHONY: coverage
 coverage: cobertura.xml coverage-report.html view-coverage coverage-test
 
-# TRUE also asks CRAN: is this version new, was the last update over a week ago, do the URLs work? monthly.yml sets it
-# once, on R-devel, for the run that uploads. On other days a released version would fail for being on CRAN.
-REMOTE ?= FALSE
-
 # document = FALSE: check man/ and NAMESPACE as they are in git, because a release uploads those.
+# remote = FALSE: a version that is on CRAN already would fail. monthly.yml asks CRAN right before an upload.
 .PHONY: check
 check:
-	Rscript -e "devtools::check(document = FALSE, cran = TRUE, incoming = TRUE, remote = $(REMOTE), manual = TRUE, force_suggests = TRUE, error_on = 'note')"
+	Rscript -e "devtools::check(document = FALSE, cran = TRUE, incoming = TRUE, remote = FALSE, manual = TRUE, force_suggests = TRUE, error_on = 'note')"
+
+.PHONY: url-check
+url-check:
+	Rscript -e "urlchecker::url_check()"
 
 .PHONY: fix-style
 fix-style:
@@ -148,7 +150,7 @@ preview-site:
 
 .PHONY: check-rev-dep
 check-rev-dep:
-	Rscript -e "revdepcheck::revdep_reset(); revdepcheck::revdep_check(num_workers = 4); s <- revdepcheck::revdep_summary(); print(s); stopifnot('checked no package' = length(s) > 0, 'we broke a package' = all(vapply(s, '[[', '', 'status') == '+'))"
+	Rscript -e "revdepcheck::revdep_reset(); revdepcheck::revdep_check(num_workers = 4); s <- revdepcheck::revdep_summary(); print(s); stopifnot('checked no package' = length(s) > 0, 'a package did not pass' = all(vapply(s, '[[', '', 'status') == '+'))"
 
 .PHONY: check-many-preds
 check-many-preds:
