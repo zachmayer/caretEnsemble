@@ -137,7 +137,7 @@ knitr::kable(preds, format = "markdown")
 ```
 
 # Permutation Importance
-Permutation importance is now the default method for variable importance in caretLists and caretStacks:
+Permutation importance is now the default method for variable importance in caretStacks:
 ```{r}
 importance <- caret::varImp(transfer_ens)  # nolint: namespace_linter. Not attached in vignettes.
 print(round(importance, 2L))
