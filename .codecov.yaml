@@ -1,16 +1,11 @@
 comment: true
 
+# Codecov only reports. The bar is in the Makefile: coverage-test.
 coverage:
   status:
     project:
       default:
-        target: 100%
-        threshold: 0%
-        informational: false
-        if_ci_failed: error
+        informational: true
     patch:
       default:
-        target: 100%
-        threshold: 0%
-        informational: false
-        if_ci_failed: error
+        informational: true

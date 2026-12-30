@@ -75,14 +75,14 @@ print(summary(model_list_big))
 lattice::xyplot(caret::resamples(model_list))
 ```
     
-As you can see from this plot, the glmnet model is better for 4 out of 5 resamples, and these 2 models are only loosely correlated.
+As you can see from this plot, the glmnet model is better for 4 out of 5 resamples, and the AUCs of these 2 models are only loosely correlated.
 
 We can confirm the 2 model"s correlation with the `modelCor` function from caret (caret has a lot of convenient functions for analyzing lists of models):
 ```{r}
 caret::modelCor(caret::resamples(model_list))
 ```
 
-These 2 models make a good candidate for an ensemble: they are only loosely correlated. We find a simple weighted blend of them using caretEnsemble:
+These 2 models make a good candidate for an ensemble: their AUCs are only loosely correlated. We find a simple weighted blend of them using caretEnsemble:
 ```{r}
 greedy_ensemble <- caretEnsemble::caretEnsemble(model_list)
 print(summary(greedy_ensemble))
