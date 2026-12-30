@@ -66,8 +66,9 @@ for a caretEnsemble object.</p>
 
 
 <dt id="arg-training-data">training_data<a class="anchor" aria-label="anchor" href="#arg-training-data"></a></dt>
-<dd><p>The data used to train the ensemble. Required if xvars is not NULL
-Must be in the same row order as when the models were trained.</p></dd>
+<dd><p>The data used to train the ensemble. Required if xvars is not NULL.
+It must have the rows that the models were trained on, or <code>new_X</code> if the stack was trained on it,
+in the same order: leave out any that <code>na.action</code> or <code>subset</code> dropped.</p></dd>
 
 
 <dt id="arg-xvars">xvars<a class="anchor" aria-label="anchor" href="#arg-xvars"></a></dt>
@@ -89,7 +90,7 @@ metric across each component model along with its standard deviation. Top right
 is the residuals from the ensembled model plotted against fitted values.
 Middle left is a bar graph of the weights of the component models. Middle
 right is the disagreement in the residuals of the component models (unweighted)
-across the fitted values. Bottom left and bottom right are the plots of the
+across the median of their fitted values. Bottom left and bottom right are the plots of the
 residuals against two random or user specified variables. Note that the ensemble
 must have been trained with savePredictions = "final", which is required to
 get residuals from the stack for the plot.</p>

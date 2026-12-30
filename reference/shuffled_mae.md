@@ -6,7 +6,7 @@ is shuffled.
 ## Usage
 
 ``` r
-shuffled_mae(model, original_data, target, pred_type, shuffle_idx)
+shuffled_mae(model, original_data, target, shuffle_idx)
 ```
 
 ## Arguments

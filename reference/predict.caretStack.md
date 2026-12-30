@@ -41,8 +41,7 @@ predict(
   outcome for regression: the weighted standard deviation of their
   predictions, scaled to `level`. They are not prediction intervals: at
   a `level` of 0.95, they need not cover 95% of the outcomes. Each
-  model's weight is its importance on `newdata`, so a row's bounds
-  depend on the other rows and on the random seed.
+  model's weight is its importance on the data that trained the stack.
 
 - level:
 
@@ -105,5 +104,5 @@ models <- caretList(
 #> Warning: There were missing values in resampled performance measures.
 meta_model <- caretStack(models, method = "lm")
 RMSE(predict(meta_model, iris[101:150, 1:2]), iris[101:150, 3])
-#> [1] 0.936424
+#> [1] 1.046984
 ```

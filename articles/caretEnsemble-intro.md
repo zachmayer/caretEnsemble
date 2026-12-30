@@ -210,7 +210,7 @@ member of the ensemble, as well as the final ensemble model:
 
 round(caret::varImp(greedy_ensemble), 4L)  # nolint: namespace_linter. Not attached in vignettes.
 #> glmnet_M glmnet_R  rpart_M  rpart_R 
-#>   0.3331   0.3802   0.1441   0.1426
+#>   0.3533   0.3942   0.1271   0.1254
 ```
 
 ## caretStack

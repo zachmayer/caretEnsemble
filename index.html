@@ -129,8 +129,8 @@
 <span><span class="co">#&gt; Summary of sample sizes: 400, 400, 400, 400, 400 </span></span>
 <span><span class="co">#&gt; Resampling results:</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   RMSE      Rsquared   MAE     </span></span>
-<span><span class="co">#&gt;   936.8824  0.9436947  486.9744</span></span>
+<span><span class="co">#&gt;   RMSE     Rsquared   MAE     </span></span>
+<span><span class="co">#&gt;   877.583  0.9489329  486.1212</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Tuning parameter 'mtry' was held constant at a value of 2</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -142,8 +142,8 @@
 <span><span class="co">#&gt;                      Number of trees: 500</span></span>
 <span><span class="co">#&gt; No. of variables tried at each split: 2</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;           Mean of squared residuals: 887795.7</span></span>
-<span><span class="co">#&gt;                     % Var explained: 94.2</span></span></code></pre></div>
+<span><span class="co">#&gt;           Mean of squared residuals: 912041.2</span></span>
+<span><span class="co">#&gt;                     % Var explained: 94.04</span></span></code></pre></div>
 <p>Use autoplot from ggplot2 to plot ensemble diagnostics:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">greedy_stack</span>, training_data <span class="op">=</span> <span class="va">dat</span>, xvars <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"carat"</span>, <span class="st">"table"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>

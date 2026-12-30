@@ -37,11 +37,11 @@ print(meta_model)
 #> 
 #> No pre-processing
 #> Resampling: Cross-Validated (5 fold) 
-#> Summary of sample sizes: 80, 79, 81, 80, 80 
+#> Summary of sample sizes: 81, 80, 80, 79, 80 
 #> Resampling results:
 #> 
 #>   RMSE       Rsquared   MAE      
-#>   0.5541616  0.8669472  0.4294123
+#>   0.5645905  0.8600156  0.4284029
 #> 
 #> Tuning parameter 'intercept' was held constant at a value of TRUE
 #> 
@@ -52,6 +52,6 @@ print(meta_model)
 #> 
 #> Coefficients:
 #> (Intercept)        rpart          glm  
-#>    -0.06621      0.14816      0.87952  
+#>    -0.07492      0.21662      0.80790  
 #> 
 ```

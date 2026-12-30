@@ -3,23 +3,28 @@
 ## caretEnsemble 4.1.0
 
 Version 4.0.2 could give wrong results without a warning, so this
-release changes results.
+release changes results. Refit your saved stacks to get every fix.
 
 ### Major Changes
 
 - [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
   and
   [`caretEnsemble()`](http://zachmayer.github.io/caretEnsemble/reference/caretEnsemble.md)
-  now stop if the models were scored on different rows. That can happen
-  if you train them one by one, e.g. with `LGOCV`. Scripts that used to
-  run may stop here: their stacks were wrong. Train the models together
-  with
+  now stop if the models were scored on different rows, and so does
+  [`predict()`](https://rdrr.io/r/stats/predict.html) for a `caretList`
+  without `newdata`. That can happen if you train them one by one,
+  e.g. with `LGOCV`. Scripts that used to run may stop here: their
+  results were wrong. Train the models together with
   [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md),
   or give each the same `trainControl(index = ...)`.
 - [`caretEnsemble()`](http://zachmayer.github.io/caretEnsemble/reference/caretEnsemble.md)
   now stops if you pass case `weights`. It used to ignore them.
   [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
   accepts weights if its model does.
+- [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
+  now stops if its model is a classifier that gives no class
+  probabilities. [`predict()`](https://rdrr.io/r/stats/predict.html) on
+  such a stack already stopped.
 - [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md)
   now draws one set of resamples for all models if `trControl` has no
   `index`. A refit with the same seed can give other numbers than
@@ -39,9 +44,21 @@ release changes results.
   columns of new data by name. If they came in another order than in
   training, `glmnet`, `xgbTree`, `gbm`, `knn`, SVMs and some other
   models gave wrong predictions. Models fit with a formula were not
-  affected. If a training column is missing from the new data, or its
-  name is misspelled, `xgbTree`, `gbm`, SVMs and some other models can
-  still give wrong predictions, as before.
+  affected.
+  [`permutationImportance()`](http://zachmayer.github.io/caretEnsemble/reference/permutationImportance.md)
+  now matches by name too.
+- [`predict()`](https://rdrr.io/r/stats/predict.html) now stops if a
+  training column is missing from the new data, or its name is
+  misspelled. `gbm`, SVMs and some other models could give wrong
+  predictions instead.
+- A model’s own `x`, `data` or `tuneGrid` in `tuneList` now replaces the
+  one given to
+  [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md)
+  by name. The two data frames were merged: a model with its own `x` was
+  also trained on the columns of the shared `x`.
+- [`caretEnsemble()`](http://zachmayer.github.io/caretEnsemble/reference/caretEnsemble.md)
+  no longer predicts `NaN` for a row if every class gets 0 from the
+  models chosen for it. The classes then get equal probabilities.
 - [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
   and
   [`caretEnsemble()`](http://zachmayer.github.io/caretEnsemble/reference/caretEnsemble.md)
@@ -70,11 +87,21 @@ release changes results.
   with three or more classes or no excluded class, and stacks with
   original features. The bounds show disagreement; they are not 95%
   prediction intervals.
+- `predict(se = TRUE)` now gives a row the same bounds alone and in any
+  batch. It weighs the models by their importance, which is now worked
+  out once, when the stack is trained, instead of anew on each batch, so
+  training takes longer, above all with many original features.
+  [`summary()`](https://rdrr.io/r/base/summary.html), and `varImp()`
+  without `newdata`, show the same importance.
 - Without `newdata`, `predict(se = TRUE)` could give a prediction the
   bounds of another row, for example if the stack’s own `trControl` was
   `LGOCV`. This is fixed, but a stack trained on `new_X`, or saved by an
   earlier version, now needs `newdata`. `predict(se = TRUE)` also stops
   if the models don’t predict the outcome of the stack.
+- `autoplot()` now plots each residual against its own row of
+  `training_data`. After `LGOCV`, `"timeslice"` or a small bootstrap, it
+  took other rows. Its panel “Model Disagreement” now shows the median
+  fitted value of the models, instead of the first model’s.
 - [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
   with `aggregate_resamples = FALSE` now works after repeated CV and the
   bootstrap, instead of stopping. By default, all predictions of a row

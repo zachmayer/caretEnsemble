@@ -34,12 +34,12 @@ summary(meta_model)
 #> 
 #> Model Importance:
 #>  rpart    glm 
-#> 0.1405 0.8595 
+#> 0.1625 0.8375 
 #> 
 #> Model accuracy:
 #>    model_name metric     value         sd
 #>        <char> <char>     <num>      <num>
-#> 1:   ensemble   RMSE 0.5682643 0.05767253
-#> 2:      rpart   RMSE 0.8334089 0.21435945
-#> 3:        glm   RMSE 0.5627433 0.06821899
+#> 1:   ensemble   RMSE 0.5695630 0.07260355
+#> 2:      rpart   RMSE 0.8327821 0.26590116
+#> 3:        glm   RMSE 0.5613709 0.06492270
 ```

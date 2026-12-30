@@ -17,8 +17,8 @@ varImp(object, newdata = NULL, normalize = TRUE, ...)
 
 - newdata:
 
-  the data to use for computing importance. If NULL, will use the
-  stacked predictions from the models
+  the data to use for computing importance. If NULL, will use the data
+  that trained the stack
 
 - normalize:
 
