@@ -145,11 +145,10 @@ devtools::install_github("zachmayer/caretEnsemble")
 
 There are also tagged versions of caretEnsemble on github you can
 install via devtools. For example, to install the [previous release of
-caretEnsemble](https://github.com/zachmayer/caretEnsemble/releases/)
-use:
+caretEnsemble](https://github.com/cran/caretEnsemble/tags) use:
 
 ``` r
-devtools::install_github("zachmayer/caretEnsemble@2.0.3")
+devtools::install_github("cran/caretEnsemble@2.0.3")
 ```
 
 This is useful if the latest release breaks some aspect of your
