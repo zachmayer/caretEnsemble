@@ -130,6 +130,7 @@ predict.greedyMSE <- function(object, newdata, return_labels = FALSE, ...) {
       pred <- lev[apply(pred, 1L, which.max)]
       pred <- factor(pred, levels = lev)
     } else {
+      pred[rowSums(pred) == 0.0, ] <- 1.0 # No model gives any class a chance, so all are equally likely
       pred <- pred / rowSums(pred)
     }
   } else {

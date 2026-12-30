@@ -151,6 +151,15 @@ testthat::test_that("permutationImportance works for multiclass classification w
   check_importance_scores(imp, names(iris[, -5L]))
 })
 
+testthat::test_that("permutationImportance matches columns by name", {
+  x <- iris[1L:3L]
+  model <- train_model(x, iris$Petal.Width, method = "knn", tuneGrid = data.frame(k = 5L))
+  set.seed(42L)
+  imp <- permutationImportance(model, x)
+  set.seed(42L)
+  testthat::expect_equal(permutationImportance(model, x[3L:1L])[names(x)], imp, tolerance = 1e-10)
+})
+
 ######################################################################
 testthat::context("permutationImportance edge cases")
 ######################################################################

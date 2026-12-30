@@ -231,6 +231,12 @@ testthat::test_that("predict returns labels for classification", {
   testthat::expect_identical(levels(pred_label), levels(y_factor))
 })
 
+testthat::test_that("a row that no model gives a chance gets equal probabilities, not NaN", {
+  model <- greedyMSE(diag(3L), factor(c("a", "b", "c")))
+  pred <- predict(model, rbind(c(0.0, 1.0, 0.0), 0.0))
+  testthat::expect_identical(unname(pred), rbind(c(0.0, 1.0, 0.0), 1.0 / 3.0))
+})
+
 # More realistic test
 testthat::test_that("greedyMSE handles highly correlated predictors", {
   set.seed(123L)

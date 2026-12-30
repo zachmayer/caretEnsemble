@@ -9,8 +9,9 @@
 \arguments{
 \item{object}{a \code{caretStack} object}
 
-\item{training_data}{The data used to train the ensemble. Required if xvars is not NULL
-Must be in the same row order as when the models were trained.}
+\item{training_data}{The data used to train the ensemble. Required if xvars is not NULL.
+It must have the rows that the models were trained on, or \code{new_X} if the stack was trained on it,
+in the same order: leave out any that \code{na.action} or \code{subset} dropped.}
 
 \item{xvars}{a vector of the names of x variables to plot against residuals}
 
@@ -24,7 +25,7 @@ metric across each component model along with its standard deviation. Top right
 is the residuals from the ensembled model plotted against fitted values.
 Middle left is a bar graph of the weights of the component models. Middle
 right is the disagreement in the residuals of the component models (unweighted)
-across the fitted values. Bottom left and bottom right are the plots of the
+across the median of their fitted values. Bottom left and bottom right are the plots of the
 residuals against two random or user specified variables. Note that the ensemble
 must have been trained with savePredictions = "final", which is required to
 get residuals from the stack for the plot.

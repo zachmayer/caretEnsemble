@@ -29,12 +29,10 @@ caretPredict <- function(object, newdata = NULL, excluded_class_id = 1L, aggrega
     # colnames, not names: x may have been a matrix. Names that repeat can't tell columns apart.
     features <- colnames(object[["ptype"]])
     use_names <- !inherits(object, "train.formula") && !is.null(features) && anyDuplicated(features) == 0L
-    if (use_names && all(features %in% names(newdata))) {
-      newdata <- newdata[, features, with = FALSE]
+    if (use_names) {
+      newdata <- newdata[, features, with = FALSE] # Stops if one is missing
     }
-    if (any(object[["modelInfo"]][["library"]] %in% c("neuralnet", "klaR"))) {
-      newdata <- as.matrix(newdata) # I hate some of these packages
-    }
+    newdata <- as.data.frame(newdata) # Some models can't subset a data.table
     if (is_class) {
       pred <- stats::predict(object, type = "prob", newdata = newdata, ...)
       stopifnot(is.data.frame(pred))
@@ -93,9 +91,9 @@ caretPredict <- function(object, newdata = NULL, excluded_class_id = 1L, aggrega
 #' @keywords internal
 caretTrain <- function(local_args, global_args, continue_on_fail = FALSE, trim = TRUE, aggregate_resamples = TRUE) {
   stopifnot(is.logical(aggregate_resamples), length(aggregate_resamples) == 1L)
-  # Combine args
-  # I think my handling here is correct (update globals with locals, which allows locals be partial)
-  # but it would be nice to have some tests
+  # Update globals with locals, which allows locals to be partial. But a model's own data frame
+  # replaces the shared one whole: modifyList would keep the shared columns too.
+  global_args[names(Filter(is.data.frame, local_args))] <- NULL
   model_args <- utils::modifyList(global_args, local_args)
   # train.formula inspects na.action before evaluating the call.
   if (is.function(model_args$na.action)) model_args$na.action <- call("quote", model_args$na.action)

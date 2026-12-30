@@ -4,7 +4,7 @@
 \alias{shuffled_mae}
 \title{Shuffled MAE}
 \usage{
-shuffled_mae(model, original_data, target, pred_type, shuffle_idx)
+shuffled_mae(model, original_data, target, shuffle_idx)
 }
 \arguments{
 \item{original_data}{A data.table of the original data.}

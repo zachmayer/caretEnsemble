@@ -85,9 +85,7 @@ testthat::test_that("Regression predictions return correct output", {
 })
 
 testthat::test_that("Predictions are reproducible", {
-  set.seed(42L)
   p1 <- predict(ens.class, X.class, se = TRUE, level = 0.8)
-  set.seed(42L)
   p2 <- predict(ens.class, X.class, se = TRUE, level = 0.8)
 
   testthat::expect_equivalent(p1, p2)
@@ -97,13 +95,11 @@ testthat::test_that("caretStack handles missing data correctly", {
   ens.reg.subset <- caretEnsemble::caretStack(models.reg[2L:3L], method = "lm")
 
   X_reg_na <- X.reg
-  X_reg_na[sample.int(nrow(X_reg_na), 20L), sample.int(ncol(X_reg_na) - 1L, 1L)] <- NA
+  X_reg_na[sample.int(nrow(X_reg_na), 20L), "Petal.Length"] <- NA
 
   pred.reg <- predict(ens.reg.subset, newdata = X_reg_na)
   testthat::expect_identical(nrow(pred.reg), nrow(X_reg_na))
-
-  pred.reg <- predict(ens.reg.subset, newdata = X_reg_na)
-  testthat::expect_identical(nrow(pred.reg), nrow(X_reg_na))
+  expect_all_finite(varImp(ens.reg.subset, X_reg_na))
 })
 
 testthat::test_that("caretStack handles multiclass problems", {
@@ -302,11 +298,8 @@ testthat::test_that("caretStack errors if original features is provided, but new
     predict(stack_model),
     "original_features was specified, but newdata is not provided. Please provide newdata to use original features."
   )
-  # Calculate variable importance without newdata
-  testthat::expect_error(
-    caret::varImp(stack_model),
-    "original_features was specified, but newdata is not provided. Please provide newdata to use original features."
-  )
+  # Variable importance comes from the data that trained the stack, so it doesn't need newdata
+  testthat::expect_named(caret::varImp(stack_model), c(names(models.class), colnames(X.class)))
 })
 
 testthat::test_that("caretStack errors when original_features contains non-existent columns", {
@@ -423,6 +416,7 @@ testthat::test_that("varImp works for classification and regression", {
     testthat::expect_type(imp_new_data, "double")
     testthat::expect_named(imp_new_data, names(ens$models))
     testthat::expect_equal(sum(imp_new_data), 1.0, tolerance = 1e-6)
+    testthat::expect_equal(imp, imp_new_data, tolerance = 0.2)
   }
 })
 
@@ -551,10 +545,7 @@ testthat::test_that("prediction keeps the name of a single original feature", {
 })
 
 testthat::test_that("prediction bounds use both tails of the normal distribution", {
-  set.seed(42L)
-  imp <- caret::varImp(ens.reg, newdata = X.reg)
-  spread <- apply(predict(models.reg, X.reg), 1L, wtd.sd, w = imp)
-  set.seed(42L)
+  spread <- apply(predict(models.reg, X.reg), 1L, wtd.sd, w = caret::varImp(ens.reg))
   p <- predict(ens.reg, X.reg, se = TRUE, level = 0.95)
   testthat::expect_equal(p$upr - p$pred, stats::qnorm(0.975) * spread, tolerance = 1e-10)
   testthat::expect_equal(p$pred - p$lwr, stats::qnorm(0.975) * spread, tolerance = 1e-10)
@@ -566,10 +557,8 @@ testthat::test_that("prediction bounds compare the models class by class", {
     set.seed(42L)
     models <- caretList(x, y, methodList = c("lda", "rpart"), tuneLength = 3L)
     ens <- caretEnsemble(models)
-    set.seed(42L)
-    imp <- varImp(ens, newdata = x)
+    imp <- varImp(ens)
     model_weights <- tapply(imp, sub("_.*", "", names(imp)), sum)
-    set.seed(42L)
     p <- predict(ens, x, se = TRUE)
     for (class in levels(y)) {
       probs <- vapply(models, function(m) predict(m, x, type = "prob")[[class]], numeric(nrow(x)))
@@ -620,6 +609,74 @@ testthat::test_that("prediction bounds without new data belong to the row of the
   testthat::expect_error(predict(stack, se = TRUE), "provide newdata")
 })
 
+testthat::test_that("prediction bounds of a row don't depend on the other rows", {
+  p <- predict(ens.reg, X.reg, se = TRUE)
+  testthat::expect_equal(predict(ens.reg, X.reg[7L, , drop = FALSE], se = TRUE), p[7L], tolerance = 1e-10)
+})
+
+testthat::test_that("a stack can be trained if a model lacks a prediction", {
+  models <- models.reg[c("glm", "rpart")]
+  models$glm$pred$pred[7L] <- NA
+  testthat::expect_named(varImp(caretStack(models, method = "lm")), names(models))
+})
+
+testthat::test_that("a stack can be trained if it can't predict a row with a missing value", {
+  svm <- caret::getModelInfo("lm", regex = FALSE)[["lm"]]
+  svm$predict <- function(modelFit, newdata, submodels = NULL) {
+    stopifnot(!anyNA(newdata)) # kernlab's do the same
+    stats::predict(modelFit, newdata)
+  }
+  x <- iris[1L:3L]
+  models <- caretList(x[2L:3L], iris$Petal.Width, methodList = c("lm", "knn"))
+  x$Sepal.Length[7L] <- NA
+  stack <- suppressWarnings( # caret warns about the fold with that row
+    caretStack(models, new_X = x, new_y = iris$Petal.Width, method = svm, original_features = "Sepal.Length")
+  )
+  expect_all_finite(varImp(stack))
+})
+
+testthat::test_that("a stack can be trained if original features are missing", {
+  x <- iris[1L:3L]
+  models <- caretList(x["Petal.Length"], iris$Petal.Width, methodList = c("lm", "knn"))
+  x$Sepal.Length[c(TRUE, FALSE)] <- NA
+  x$Sepal.Width[c(FALSE, TRUE)] <- NA
+  x[1L, ] <- iris[1L, 1L:3L] # So one row is complete
+  stack <- caretStack(
+    models,
+    new_X = x,
+    new_y = iris$Petal.Width,
+    method = "lm",
+    preProcess = "medianImpute",
+    original_features = c("Sepal.Length", "Sepal.Width")
+  )
+  testthat::expect_gt(varImp(stack)[["knn"]], 0.5) # From that row alone, all four would be equal
+})
+
+testthat::test_that("stacks saved by an earlier version still work", {
+  old <- ens.reg
+  old[c("importance", "rows")] <- NULL
+  testthat::expect_named(summary(old)$imp, names(models.reg))
+  expect_all_finite(predict(old, X.reg, se = TRUE))
+  testthat::expect_s3_class(ggplot2::autoplot(old, X.reg), "ggplot")
+
+  # One with original features needs its importance from the new data
+  old <- caretStack(models.reg, X.reg, Y.reg, method = "lm", original_features = "Sepal.Width")
+  old[c("importance", "rows")] <- NULL
+  expect_all_finite(predict(old, X.reg, se = TRUE))
+})
+
+testthat::test_that("autoplot pairs each residual with its own row", {
+  set.seed(42L)
+  split <- caret::trainControl("LGOCV", number = 1L)
+  models <- caretList(iris[1L:3L], iris$Petal.Width, methodList = c("lm", "knn"), tuneLength = 1L, trControl = split)
+  p <- ggplot2::autoplot(caretStack(models, method = "lm"), iris, xvars = c("Petal.Width", "Sepal.Width"))
+  residuals <- p[[3L]][[1L]]$data
+  testthat::expect_identical(residuals$Petal.Width, residuals$obs) # The outcome is in the training data too
+
+  # The disagreement is plotted at the median of the models: the mean, if there are two
+  testthat::expect_equal(p[[2L]][[2L]]$data$yhat, rowMeans(predict(models)), tolerance = 1e-10)
+})
+
 testthat::test_that("models scored on different rows can't be stacked", {
   x <- iris[1L:3L]
   y <- iris$Petal.Width
@@ -631,6 +688,7 @@ testthat::test_that("models scored on different rows can't be stacked", {
       caret::train(x, y, method = "knn", tuneLength = 1L, trControl = ctrl)
     )
     testthat::expect_error(caretStack(models, method = "lm"), "scored on different rows")
+    testthat::expect_error(predict(models), "scored on different rows")
   }
 
   # Those rows don't matter to a stack that is trained on new data
