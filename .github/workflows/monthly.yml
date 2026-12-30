@@ -65,14 +65,14 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
       - run: sudo apt-get update && sudo apt-get install -y tidy texlive-full
-      # CRAN wants the very file that it gets checked with R-devel. remote = TRUE asks CRAN too: is this version new, was
-      # the last update over a week ago, do the URLs work? The upload is in the maintainer's name, with cran-comments.md,
-      # and CRAN does nothing before the maintainer confirms its mail. (devtools::submit_cran() uploads the same way, but
-      # checks nothing, and stops without a person at the keyboard.)
+      # CRAN wants the very file it gets checked with R-devel. remote = TRUE asks CRAN too: is the version new, was the last
+      # update over a week ago, do the URLs work? devtools::submit_cran() uploads the same way, but needs a person at the
+      # keyboard. CRAN does nothing before the maintainer confirms its mail.
       - run: |
           test "$GITHUB_REPOSITORY $GITHUB_REF" = 'zachmayer/caretEnsemble refs/heads/main'
           Rscript -e "
             tarball <- pkgbuild::build('.', tempdir())
-            devtools::check_built(tarball, remote = TRUE, manual = TRUE, force_suggests = TRUE, error_on = 'note')
+            check <- devtools::check_built(tarball, remote = TRUE, manual = TRUE, force_suggests = TRUE, error_on = 'note')
+            stopifnot('the check broke off' = check[['status']] == 0)
             devtools:::upload_cran('.', tarball)
           "
