@@ -45,65 +45,16 @@
 
 <div id="releasing-caretensemble-to-cran" class="section level1">
 
-<p>Three <code>make</code> targets automate the mechanical work; the manual steps between them are the human gates — review, the CRAN email, and the merge to <code>main</code> — that shouldn’t be automated.</p>
-<div class="section level2">
-<h2 id="id_1-prepare--make-release">1. Prepare — <code>make release</code>
-<a class="anchor" aria-label="anchor" href="#id_1-prepare--make-release"></a></h2>
-<p>Runs the full prep checklist, then opens a GitHub <em>“Release caretEnsemble x.y.z”</em> checklist issue:</p>
-<ul><li>
-<code>check</code> — local <code>R CMD check --as-cran</code> (remote + manual).</li>
+<ol style="list-style-type: decimal"><li>Merge a pull request in which <code>Version:</code> in <code>DESCRIPTION</code> is higher than CRAN’s, <code>NEWS.md</code> says what changed, <code>cran-comments.md</code> is true of this version (<code>make check-rev-dep</code> lists the packages to name), and <code>make readme</code> ran. <code>make url-check</code> finds no broken link (r-universe answers scripts with 403). CRAN wants at most one update every one to two months, and any problem on <a href="https://cran.r-project.org/web/checks/check_results_caretEnsemble.html" class="external-link">its own checks</a> fixed.</li>
+<li>On a clean checkout of the latest <code>main</code>, all checks are green, <code>make check-many-preds check-rev-dep</code> passes, and <code>Rscript -e "devtools::release_checks('.')"</code> says OK to everything.</li>
+<li>Once the maintainer says to send it, run <code>gh workflow run monthly.yml -f submit=true</code>, if <code>main</code> is still at that commit and <a href="https://xmpalantir.wu.ac.at/cransubmit/" class="external-link">CRAN’s form</a> doesn’t say that it is closed. It checks <code>main</code> on five versions of R. If all pass, it checks the file to upload with R-devel, and uploads it. It takes over an hour.</li>
 <li>
-<code>url-check</code> — <code><a href="https://urlchecker.r-lib.org/reference/url_check.html" class="external-link">urlchecker::url_check()</a></code> (advisory: surfaces broken/redirecting URLs; does not hard-fail).</li>
-<li>
-<code>readme</code> — <code><a href="https://devtools.r-lib.org/reference/build_readme.html" class="external-link">devtools::build_readme()</a></code> (regenerates <code>README.md</code>; commit the refresh).</li>
-<li>
-<code>check-many-preds</code>, <code>check-rev-dep</code> — <strong>block</strong> on real pass/fail.</li>
-<li>
-<code>check-rhub</code>, <code>check-win</code> — <strong>fire-and-forget</strong> (dispatched, not gated); confirm their results (Actions / 3 win-builder emails) before submitting.</li>
-</ul></div>
-<div class="section level2">
-<h2 id="id_2-review--approve--manual">2. Review &amp; approve — <em>manual</em>
-<a class="anchor" aria-label="anchor" href="#id_2-review--approve--manual"></a></h2>
-<ul><li>Work the checklist issue; tick items off as you verify them.</li>
-<li>
-<strong>Close the issue.</strong> This is the approval gate that <code>make submit-cran</code> looks for.</li>
-</ul></div>
-<div class="section level2">
-<h2 id="id_3-submit--make-submit-cran">3. Submit — <code>make submit-cran</code>
-<a class="anchor" aria-label="anchor" href="#id_3-submit--make-submit-cran"></a></h2>
-<p>Verifies the checklist issue is closed, then opens R. In that session:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/submit_cran.html" class="external-link">submit_cran</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Answer its two confirmations, then <strong>click the CRAN confirmation email</strong> (mandatory, CRAN-side — cannot be automated).</p>
-</div>
-<div class="section level2">
-<h2 id="id_4-wait-for-cran--manual">4. Wait for CRAN — <em>manual</em>
-<a class="anchor" aria-label="anchor" href="#id_4-wait-for-cran--manual"></a></h2>
-<p>CRAN reviews over days. Watch for the acceptance email. If they request changes, fix and resubmit (back to step 1 or 3).</p>
-</div>
-<div class="section level2">
-<h2 id="id_5-after-acceptance">5. After acceptance<a class="anchor" aria-label="anchor" href="#id_5-after-acceptance"></a></h2>
-<ol style="list-style-type: decimal"><li>
-<p><strong>Merge the release PR into <code>main</code></strong> (squash) — on GitHub, or:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="ex">gh</span> pr merge <span class="op">&lt;</span>PR<span class="op">&gt;</span> --squash <span class="at">--delete-branch</span></span></code></pre></div>
-</li>
-<li>
-<p>Check out and pull <code>main</code>, then:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">make</span> post-release</span></code></pre></div>
-<p>which runs:</p>
-<ul><li>
-<code><a href="https://usethis.r-lib.org/reference/use_github_release.html" class="external-link">usethis::use_github_release()</a></code> — publishes the GitHub release + git tag from <code>NEWS.md</code>.</li>
-<li>
-<code>usethis::use_dev_version(push = TRUE)</code> — bumps to the next <code>.9000</code> dev version, commits, and pushes.</li>
-</ul></li>
-</ol><blockquote>
-<p><strong>Order matters:</strong> merge <em>before</em> <code>post-release</code>. A squash-merge rewrites the release branch into a single new commit on <code>main</code>, so the release tag must be created on <code>main</code> <em>after</em> the merge — not on the release branch.</p>
-</blockquote>
-</div>
+<strong>Only the maintainer can do this:</strong> CRAN mails you a link. If you asked for this release and its run is green, open it and confirm. (Anybody can upload in your name.) Until then, CRAN does nothing.</li>
+</ol><p>This replaces <code><a href="https://devtools.r-lib.org/reference/release.html" class="external-link">devtools::release()</a></code>. GitHub’s machines replace win-builder and R-hub.</p>
+<p>If CRAN asks for changes, make them, say how in <code>cran-comments.md</code>, raise <code>Version:</code>, and start again. Nothing is left to do once CRAN accepts: <a href="https://github.com/cran/caretEnsemble/tags" class="external-link">its mirror</a> tags every version.</p>
 </div>
 
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
-    </nav></aside></div>
+  </main></div>
 
 
     <footer><div class="pkgdown-footer-left">

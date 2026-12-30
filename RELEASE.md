@@ -1,71 +1,32 @@
 # Releasing caretEnsemble to CRAN
 
-Three `make` targets automate the mechanical work; the manual steps
-between them are the human gates — review, the CRAN email, and the merge
-to `main` — that shouldn’t be automated.
+1.  Merge a pull request in which `Version:` in `DESCRIPTION` is higher
+    than CRAN’s, `NEWS.md` says what changed, `cran-comments.md` is true
+    of this version (`make check-rev-dep` lists the packages to name),
+    and `make readme` ran. `make url-check` finds no broken link
+    (r-universe answers scripts with 403). CRAN wants at most one update
+    every one to two months, and any problem on [its own
+    checks](https://cran.r-project.org/web/checks/check_results_caretEnsemble.html)
+    fixed.
+2.  On a clean checkout of the latest `main`, all checks are green,
+    `make check-many-preds check-rev-dep` passes, and
+    `Rscript -e "devtools::release_checks('.')"` says OK to everything.
+3.  Once the maintainer says to send it, run
+    `gh workflow run monthly.yml -f submit=true`, if `main` is still at
+    that commit and [CRAN’s
+    form](https://xmpalantir.wu.ac.at/cransubmit/) doesn’t say that it
+    is closed. It checks `main` on five versions of R. If all pass, it
+    checks the file to upload with R-devel, and uploads it. It takes
+    over an hour.
+4.  **Only the maintainer can do this:** CRAN mails you a link. If you
+    asked for this release and its run is green, open it and confirm.
+    (Anybody can upload in your name.) Until then, CRAN does nothing.
 
-## 1. Prepare — `make release`
+This replaces
+[`devtools::release()`](https://devtools.r-lib.org/reference/release.html).
+GitHub’s machines replace win-builder and R-hub.
 
-Runs the full prep checklist, then opens a GitHub *“Release
-caretEnsemble x.y.z”* checklist issue:
-
-- `check` — local `R CMD check --as-cran` (remote + manual).
-- `url-check` —
-  [`urlchecker::url_check()`](https://urlchecker.r-lib.org/reference/url_check.html)
-  (advisory: surfaces broken/redirecting URLs; does not hard-fail).
-- `readme` —
-  [`devtools::build_readme()`](https://devtools.r-lib.org/reference/build_readme.html)
-  (regenerates `README.md`; commit the refresh).
-- `check-many-preds`, `check-rev-dep` — **block** on real pass/fail.
-- `check-rhub`, `check-win` — **fire-and-forget** (dispatched, not
-  gated); confirm their results (Actions / 3 win-builder emails) before
-  submitting.
-
-## 2. Review & approve — *manual*
-
-- Work the checklist issue; tick items off as you verify them.
-- **Close the issue.** This is the approval gate that `make submit-cran`
-  looks for.
-
-## 3. Submit — `make submit-cran`
-
-Verifies the checklist issue is closed, then opens R. In that session:
-
-``` r
-
-devtools::submit_cran()
-```
-
-Answer its two confirmations, then **click the CRAN confirmation email**
-(mandatory, CRAN-side — cannot be automated).
-
-## 4. Wait for CRAN — *manual*
-
-CRAN reviews over days. Watch for the acceptance email. If they request
-changes, fix and resubmit (back to step 1 or 3).
-
-## 5. After acceptance
-
-1.  **Merge the release PR into `main`** (squash) — on GitHub, or:
-
-    ``` sh
-    gh pr merge <PR> --squash --delete-branch
-    ```
-
-2.  Check out and pull `main`, then:
-
-    ``` sh
-    make post-release
-    ```
-
-    which runs:
-
-    - [`usethis::use_github_release()`](https://usethis.r-lib.org/reference/use_github_release.html)
-      — publishes the GitHub release + git tag from `NEWS.md`.
-    - `usethis::use_dev_version(push = TRUE)` — bumps to the next
-      `.9000` dev version, commits, and pushes.
-
-> **Order matters:** merge *before* `post-release`. A squash-merge
-> rewrites the release branch into a single new commit on `main`, so the
-> release tag must be created on `main` *after* the merge — not on the
-> release branch.
+If CRAN asks for changes, make them, say how in `cran-comments.md`,
+raise `Version:`, and start again. Nothing is left to do once CRAN
+accepts: [its mirror](https://github.com/cran/caretEnsemble/tags) tags
+every version.
