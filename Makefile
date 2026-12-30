@@ -100,7 +100,7 @@ coverage: cobertura.xml coverage-report.html view-coverage coverage-test
 # remote = FALSE: a version that is on CRAN already would fail. monthly.yml asks CRAN right before an upload.
 .PHONY: check
 check:
-	Rscript -e "devtools::check(document = FALSE, cran = TRUE, incoming = TRUE, remote = FALSE, manual = TRUE, force_suggests = TRUE, error_on = 'note')"
+	Rscript -e "check <- devtools::check(document = FALSE, cran = TRUE, incoming = TRUE, remote = FALSE, manual = TRUE, force_suggests = TRUE, error_on = 'note'); stopifnot('the check broke off' = check[['status']] == 0)"
 
 .PHONY: url-check
 url-check:
