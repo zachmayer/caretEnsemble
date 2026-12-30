@@ -20,4 +20,6 @@ jobs:
       with:
         use-public-rspm: true
     - uses: r-lib/actions/setup-r-dependencies@v2.14.1
+      with:
+        extra-packages: any::devtools
     - run: make test

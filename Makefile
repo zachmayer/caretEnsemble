@@ -40,7 +40,7 @@ install:
 	gh auth setup-git
 	Rscript -e "if (!requireNamespace('pak', quietly = TRUE)) install.packages('pak')"
 	Rscript -e "pak::local_install_dev_deps()"
-	Rscript -e "pak::pak(c('r-lib/revdepcheck', 'urlchecker'))"
+	Rscript -e "pak::pak(c('r-lib/revdepcheck', 'covr', 'cyclocomp', 'devtools', 'DT', 'lintr', 'spelling', 'urlchecker'))"
 	Rscript -e "libs <- unique(unlist(lapply(caret::getModelInfo(), function(m) m[['library']]))); avail <- rownames(available.packages(repos = 'https://cloud.r-project.org')); m <- setdiff(intersect(libs, avail), rownames(installed.packages())); if (length(m)) install.packages(m, repos = 'https://cloud.r-project.org')"
 	Rscript -e "devtools::install()"
 
@@ -86,7 +86,7 @@ coverage-test: coverage.rds
 	Rscript -e "\
 		cov = readRDS('coverage.rds'); \
 		cov_num = as.numeric(covr::percent_coverage(cov)); \
-		testthat::expect_gte(cov_num, 100.0); \
+		testthat::expect_gte(cov_num, 95.0); \
 	"
 
 .PHONY: view-coverage

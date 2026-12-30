@@ -89,6 +89,8 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
         if: steps.should-run.outputs.should_run == 'true'
+        with:
+          extra-packages: any::devtools
 
       - run: make check
         if: steps.should-run.outputs.should_run == 'true'

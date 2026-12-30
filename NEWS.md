@@ -21,6 +21,9 @@ Version 4.0.2 could give wrong results without a warning, so this release change
 - `predict()` now works for a `caretStack` with a single original feature, instead of stopping.
 - `caretList()` now works with `method = "none"` in the training control, instead of stopping.
 
+## Improvements
+- `Suggests` no longer lists 13 developer tools, so `install.packages("caretEnsemble", dependencies = TRUE)` installs 49 packages fewer.
+
 # caretEnsemble 4.0.2
 
 ## New Features

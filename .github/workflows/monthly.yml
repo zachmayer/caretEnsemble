@@ -43,6 +43,8 @@ jobs:
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
+        with:
+          extra-packages: any::devtools
       # Full TeX Live (not TinyTeX) so the PDF manual builds with every LaTeX
       # package already present -- no on-demand tlmgr installs to flake on
       # R-devel around the spring TeX Live rollover.
@@ -64,6 +66,8 @@ jobs:
           http-user-agent: 'release'
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
+        with:
+          extra-packages: any::devtools
       - run: sudo apt-get update && sudo apt-get install -y tidy texlive-full
       # CRAN wants the very file it gets checked with R-devel. remote = TRUE asks CRAN too: is the version new, was the last
       # update over a week ago, do the URLs work? devtools::submit_cran() uploads the same way, but needs a person at the

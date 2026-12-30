@@ -28,6 +28,8 @@ jobs:
           use-public-rspm: true
 
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
+        with:
+          extra-packages: any::covr, any::xml2
 
       - name: Run unit tests and report coverage
         run: make clean && make cobertura.xml

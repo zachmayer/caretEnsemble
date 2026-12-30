@@ -473,6 +473,14 @@ testthat::test_that("set_excluded_class_id warning if unset", {
 testthat::context("Aggregate resamples")
 ######################################################################
 
+testthat::test_that("repeated CV gives one prediction per row: the mean of its repeats", {
+  set.seed(42L)
+  control <- caret::trainControl(method = "repeatedcv", number = 5L, repeats = 3L, savePredictions = "final")
+  model <- caret::train(iris[1L:3L], iris$Petal.Width, method = "lm", trControl = control)
+  repeats <- tapply(model$pred$pred, model$pred$rowIndex, mean)
+  testthat::expect_equal(caretPredict(model)$pred, as.vector(repeats), tolerance = 1e-6)
+})
+
 testthat::test_that("caretList handles aggregate_resamples correctly", {
   set.seed(42L)
 

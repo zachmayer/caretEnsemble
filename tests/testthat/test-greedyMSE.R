@@ -78,6 +78,11 @@ testthat::test_that("greedyMSE works for multiclass classification", {
 })
 
 # Edge cases
+testthat::test_that("the importance of the models adds up to 1, with several classes too", {
+  model <- greedyMSE(multi_regression_data$X, Y_multi_binary)
+  testthat::expect_equal(sum(caret::varImp(model)$Overall), 1.0, tolerance = 1e-6)
+})
+
 testthat::test_that("greedyMSE handles edge cases", {
   # 1. Single feature
   data <- create_dataset(100L, 1L, 1L)
