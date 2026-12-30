@@ -98,8 +98,8 @@ print(rf_stack)
 #> Summary of sample sizes: 400, 400, 400, 400, 400 
 #> Resampling results:
 #> 
-#>   RMSE      Rsquared   MAE     
-#>   936.8824  0.9436947  486.9744
+#>   RMSE     Rsquared   MAE     
+#>   877.583  0.9489329  486.1212
 #> 
 #> Tuning parameter 'mtry' was held constant at a value of 2
 #> 
@@ -111,8 +111,8 @@ print(rf_stack)
 #>                      Number of trees: 500
 #> No. of variables tried at each split: 2
 #> 
-#>           Mean of squared residuals: 887795.7
-#>                     % Var explained: 94.2
+#>           Mean of squared residuals: 912041.2
+#>                     % Var explained: 94.04
 ```
 
 Use autoplot from ggplot2 to plot ensemble diagnostics:

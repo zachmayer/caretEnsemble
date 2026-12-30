@@ -89,7 +89,6 @@ caretStack <- function(
   if (!is.null(original_features)) {
     preds <- cbind(preds, new_X[, original_features, with = FALSE])
   }
-  complete <- stats::complete.cases(preds)
 
   # Choose the target
   obs <- new_y
@@ -119,7 +118,10 @@ caretStack <- function(
     ens_model = model,
     error = model$results,
     # Some models, such as SVMs, can't predict a row with a missing value
-    importance = permutationImportance(model, if (any(complete)) preds[complete] else preds, normalize = FALSE),
+    importance = tryCatch(
+      permutationImportance(model, preds, normalize = FALSE),
+      error = function(e) permutationImportance(model, stats::na.omit(preds), normalize = FALSE)
+    ),
     excluded_class_id = excluded_class_id,
     original_features = original_features,
     rows = rows, # the row of the training data behind each row of the stack
@@ -553,8 +555,8 @@ stackedTrainResiduals <- function(object, show_class_id = 2L) {
 #' for a caretEnsemble object.
 #' @param object a \code{caretStack} object
 #' @param training_data The data used to train the ensemble. Required if xvars is not NULL.
-#' It must have the rows that the models were trained on, in the same order: leave out any that
-#' \code{na.action} or \code{subset} dropped.
+#' It must have the rows that the models were trained on, or \code{new_X} if the stack was trained on it,
+#' in the same order: leave out any that \code{na.action} or \code{subset} dropped.
 #' @param xvars a vector of the names of x variables to plot against residuals
 #' @param show_class_id For classification only: which class level to show on the plot
 #' @param ... ignored

@@ -117,10 +117,6 @@ varImp.greedyMSE <- function(object, ...) {
 #' @export
 predict.greedyMSE <- function(object, newdata, return_labels = FALSE, ...) {
   newdata <- if (is.matrix(newdata)) newdata else as.matrix(newdata)
-  features <- rownames(object$model_weights)
-  if (!is.null(features) && !is.null(colnames(newdata)) && anyDuplicated(features) == 0L) {
-    newdata <- newdata[, features, drop = FALSE] # By name, not by position
-  }
   stopifnot(
     is.numeric(newdata),
     is.finite(newdata),

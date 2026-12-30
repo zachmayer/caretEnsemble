@@ -16,8 +16,7 @@
 #' expand.grid(.mtry=2:5)), caret will select the best value of mtry
 #' before we get a chance to include it in the ensemble. By default,
 #' RMSE is used to ensemble regression models, and AUC is used to ensemble
-#' Classification models. This function does not currently support multi-class
-#' problems
+#' Classification models.
 #' @param all.models an object of class caretList
 #' @param excluded_class_id The integer level to exclude from binary classification or multiclass problems.
 #' By default no classes are excluded, as the greedy optimizer requires all classes because it cannot

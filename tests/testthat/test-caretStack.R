@@ -99,9 +99,7 @@ testthat::test_that("caretStack handles missing data correctly", {
 
   pred.reg <- predict(ens.reg.subset, newdata = X_reg_na)
   testthat::expect_identical(nrow(pred.reg), nrow(X_reg_na))
-
-  pred.reg <- predict(ens.reg.subset, newdata = X_reg_na)
-  testthat::expect_identical(nrow(pred.reg), nrow(X_reg_na))
+  expect_all_finite(varImp(ens.reg.subset, X_reg_na))
 })
 
 testthat::test_that("caretStack handles multiclass problems", {
@@ -418,6 +416,7 @@ testthat::test_that("varImp works for classification and regression", {
     testthat::expect_type(imp_new_data, "double")
     testthat::expect_named(imp_new_data, names(ens$models))
     testthat::expect_equal(sum(imp_new_data), 1.0, tolerance = 1e-6)
+    testthat::expect_equal(imp, imp_new_data, tolerance = 0.2)
   }
 })
 
@@ -632,7 +631,8 @@ testthat::test_that("a stack can be trained if original features are missing", {
   x <- iris[1L:3L]
   models <- caretList(x["Petal.Length"], iris$Petal.Width, methodList = c("lm", "knn"))
   x$Sepal.Length[c(TRUE, FALSE)] <- NA
-  x$Sepal.Width[c(FALSE, TRUE)] <- NA # So no row is complete
+  x$Sepal.Width[c(FALSE, TRUE)] <- NA
+  x[1L, ] <- iris[1L, 1L:3L] # So one row is complete
   stack <- caretStack(
     models,
     new_X = x,
@@ -641,7 +641,8 @@ testthat::test_that("a stack can be trained if original features are missing", {
     preProcess = "medianImpute",
     original_features = c("Sepal.Length", "Sepal.Width")
   )
-  expect_all_finite(varImp(stack))
+  imp <- varImp(stack)
+  testthat::expect_gt(sum(imp[c("lm", "knn")]), 0.9) # From that row alone, all four would be equal
 })
 
 testthat::test_that("stacks saved by an earlier version still work", {

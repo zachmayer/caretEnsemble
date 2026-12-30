@@ -44,8 +44,7 @@ use several values of mtry in one train model, (e.g. tuneGrid =
 expand.grid(.mtry=2:5)), caret will select the best value of mtry
 before we get a chance to include it in the ensemble. By default,
 RMSE is used to ensemble regression models, and AUC is used to ensemble
-Classification models. This function does not currently support multi-class
-problems
+Classification models.
 }
 \examples{
 set.seed(42)

@@ -1,24 +1,25 @@
 # caretEnsemble 4.1.0
 
-Version 4.0.2 could give wrong results without a warning, so this release changes results.
+Version 4.0.2 could give wrong results without a warning, so this release changes results. Refit your saved stacks to get every fix.
 
 ## Major Changes
 - `caretStack()` and `caretEnsemble()` now stop if the models were scored on different rows, and so does `predict()` for a `caretList` without `newdata`. That can happen if you train them one by one, e.g. with `LGOCV`. Scripts that used to run may stop here: their results were wrong. Train the models together with `caretList()`, or give each the same `trainControl(index = ...)`.
 - `caretEnsemble()` now stops if you pass case `weights`. It used to ignore them. `caretStack()` accepts weights if its model does.
+- `caretStack()` now stops if its model is a classifier that gives no class probabilities. `predict()` on such a stack already stopped.
 - `caretList()` now draws one set of resamples for all models if `trControl` has no `index`. A refit with the same seed can give other numbers than before.
 - `summary()`, `plot()`, `autoplot()` and `extractMetric()` now label each model with its name in the `caretList` (e.g. the names given in `tuneList`), rather than its caret method (#443). Code that looks up `model_name` may need the new names.
 
 ## Bug Fixes
-- `predict()` now matches the columns of new data by name. If they came in another order than in training, `glmnet`, `xgbTree`, `gbm`, `knn`, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected. `permutationImportance()` and `predict()` for a `greedyMSE()` model now match by name too.
+- `predict()` now matches the columns of new data by name. If they came in another order than in training, `glmnet`, `xgbTree`, `gbm`, `knn`, SVMs and some other models gave wrong predictions. Models fit with a formula were not affected. `permutationImportance()` now matches by name too.
 - `predict()` now stops if a training column is missing from the new data, or its name is misspelled. `gbm`, SVMs and some other models could give wrong predictions instead.
-- A model's own `x`, `data` or `tuneGrid` in `tuneList` now replaces the one given to `caretList()`. The two data frames were merged: a model with its own `x` was also trained on the columns of the shared `x`.
+- A model's own `x`, `data` or `tuneGrid` in `tuneList` now replaces the one given to `caretList()` by name. The two data frames were merged: a model with its own `x` was also trained on the columns of the shared `x`.
 - `caretEnsemble()` no longer predicts `NaN` for a row if every class gets 0 from the models chosen for it. The classes then get equal probabilities.
 - `caretStack()` and `caretEnsemble()` no longer pair predictions with the wrong outcomes. This happened to models trained with `LGOCV` (always for a single split), a small bootstrap, or a variant of either. Refit such stacks, unless your `trainControl()` had an `index`.
 - `defaultControl()` now uses the resampling `method` you ask for. Any method other than `"cv"` got the folds of ordinary CV. With `"timeslice"`, models were scored on rows they had been trained on.
 - Formula fits now draw their folds from the rows used in training. If you imputed missing values with `na.action = "na.pass"`, some rows were left out of every training fold. `subset`, or a function as `na.action`, could stop the fit.
 - `predict(se = TRUE)` now gives bounds for the `level` you ask for. At the default level of 0.95, they widen from 1.645 to 1.96 standard deviations on either side.
 - `predict(se = TRUE)` now measures how much the models disagree about each class. It mixed the probabilities of different classes and counted original features as models, so even identical models seemed to disagree. This affected `caretEnsemble()` for classes, `caretStack()` with three or more classes or no excluded class, and stacks with original features. The bounds show disagreement; they are not 95% prediction intervals.
-- `predict(se = TRUE)` now gives a row the same bounds alone and in any batch. It weighs the models by their importance, which is now worked out once, when the stack is trained, instead of anew on each batch. `summary()`, and `varImp()` without `newdata`, show the same importance.
+- `predict(se = TRUE)` now gives a row the same bounds alone and in any batch. It weighs the models by their importance, which is now worked out once, when the stack is trained, instead of anew on each batch, so training takes longer, above all with many original features. `summary()`, and `varImp()` without `newdata`, show the same importance.
 - Without `newdata`, `predict(se = TRUE)` could give a prediction the bounds of another row, for example if the stack's own `trControl` was `LGOCV`. This is fixed, but a stack trained on `new_X`, or saved by an earlier version, now needs `newdata`. `predict(se = TRUE)` also stops if the models don't predict the outcome of the stack.
 - `autoplot()` now plots each residual against its own row of `training_data`. After `LGOCV`, `"timeslice"` or a small bootstrap, it took other rows. Its panel "Model Disagreement" now shows the median fitted value of the models, instead of the first model's.
 - `caretStack()` with `aggregate_resamples = FALSE` now works after repeated CV and the bootstrap, instead of stopping. By default, all predictions of a row stay in one fold.
