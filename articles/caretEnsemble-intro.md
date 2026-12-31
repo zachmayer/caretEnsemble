@@ -9,9 +9,8 @@ out `caretEnsemble`.
 lists of caret models on the same training data, with the same
 re-sampling parameters. `caretEnsemble` and `caretStack` are used to
 create ensemble models from such lists of caret models. `caretEnsemble`
-uses a glm to create a simple linear blend of models and `caretStack`
-uses a caret model to combine the outputs from several component caret
-models.
+finds a simple weighted blend of the models, and `caretStack` uses a
+caret model to combine the outputs from several component caret models.
 
 ## caretList
 
@@ -19,14 +18,13 @@ models.
 models, with the same resampling parameters, to the same dataset. It
 returns a convenient `list` of caret objects which can later be passed
 to `caretEnsemble` and `caretStack`. `caretList` has almost exactly the
-same arguments as `train` (from the caret package), with the exception
-that the `trControl` argument comes last. It can handle both the formula
-interface and the explicit `x`, `y` interface to train. As in caret, the
-formula interface introduces some overhead and the `x`, `y` interface is
-preferred.
+same arguments as `train` (from the caret package). It can handle both
+the formula interface and the explicit `x`, `y` interface to train. As
+in caret, the formula interface introduces some overhead and the `x`,
+`y` interface is preferred.
 
-`caretEnsemble` has 2 arguments that can be used to specify which models
-to fit: `methodList` and `tuneList`. `methodList` is a simple character
+`caretList` has 2 arguments that can be used to specify which models to
+fit: `methodList` and `tuneList`. `methodList` is a simple character
 vector of methods that will be fit with the default `train` parameters,
 while `tuneList` can be used to customize the call to each component
 model and will be discussed in more detail later. First, lets build an
@@ -109,12 +107,9 @@ print(summary(model_list_big))
 #> 5:      rpart    ROC 0.7144048 0.12164189
 ```
 
-Finally, you should note that `caretList` does not support custom caret
-models. Fitting those models are beyond the scope of this vignette, but
-if you do so, you can manually add them to the model list
-(e.g. `model_list_big[["my_custom_model"]] <- my_custom_model`). Just be
-sure to use the same re-sampling indexes in `trControl` as you use in
-the `caretList` models!
+`caretList` also fits custom caret models. Give `caretModelSpec` the
+list that defines the model as its `method`. That list needs a `method`
+too: the model’s name.
 
 ## caretEnsemble
 
@@ -131,9 +126,8 @@ lattice::xyplot(caret::resamples(model_list))
 glmnet model is better for 4 out of 5
 resamples.](caretEnsemble-intro_files/figure-html/unnamed-chunk-6-1.png)
 
-As you can see from this plot, these 2 models are uncorrelated, and the
-rpart model is occasionally anti-predictive, with a one re-sample
-showing AUC of 0.46.
+As you can see from this plot, the `glmnet` model is better for 4 out of
+5 resamples, and the AUCs of these 2 models are only loosely correlated.
 
 We can confirm the 2 model”s correlation with the `modelCor` function
 from caret (caret has a lot of convenient functions for analyzing lists
@@ -147,9 +141,9 @@ caret::modelCor(caret::resamples(model_list))
 #> rpart  0.5172171 1.0000000
 ```
 
-These 2 models make a good candidate for an ensemble: their predictions
-are fairly uncorrelated, but their overall accuracy is similar. We do a
-simple, linear greedy optimization on AUC using caretEnsemble:
+These 2 models make a good candidate for an ensemble: their AUCs are
+only loosely correlated. We find a simple weighted blend of them using
+caretEnsemble:
 
 ``` r
 
@@ -180,8 +174,8 @@ print(auc)
 #> M vs. R 0.8472222 0.7746914 0.8657407
 ```
 
-The ensemble has an AUC on the training set resamples of 0.87 which is
-about 1.9% better than the best individual model.
+The ensemble has an AUC of 0.87 on the test set, and the best individual
+model has 0.85.
 
 Note that the levels for the Sonar Data are “M” and “R”, where M is
 level 1 and R is level 2. “M” stands for “metal cylinder” and “R” stands
@@ -203,8 +197,8 @@ knitr::kable(p, format = "markdown")
 | 0.3446125 | 0.6553875 |
 | 0.4100184 | 0.5899816 |
 
-We can also use varImp to extract the variable importances from each
-member of the ensemble, as well as the final ensemble model:
+We can also use `varImp` to see how much each model counts in the
+ensemble:
 
 ``` r
 
@@ -230,8 +224,9 @@ print(CF / sum(CF))
 ```
 
 Note that `glm_ensemble$ens_model` is a regular caret object of class
-`train`. The glm-weighted model weights (glm vs rpart) and test-set AUCs
-are extremely similar to the caretEnsemble greedy optimization.
+`train`. The glm-weighted model weights (`glmnet` vs `rpart`) and
+test-set AUCs are extremely similar to the caretEnsemble greedy
+optimization.
 
 We can also use more sophisticated ensembles than simple linear weights,
 but these models are much more susceptible to over-fitting, and

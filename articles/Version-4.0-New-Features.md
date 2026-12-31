@@ -105,20 +105,19 @@ print(summary(ens))
 plot(ens)
 ```
 
-![A dot and whisker plot of ROC for glmnet, rpart, and an ensemble. The
-ensemble has the highest ROC and is slighly better than the glmnet. The
-rpart model is
-bad.](Version-4.0-New-Features_files/figure-html/unnamed-chunk-5-1.png)
+![A dot and whisker plot of the accuracy of an ensemble, rf, and rpart.
+The ensemble and the rf are equally good. The rpart model is
+worse.](Version-4.0-New-Features_files/figure-html/unnamed-chunk-5-1.png)
 
 ``` r
 
 ggplot2::autoplot(ens)  # nolint: namespace_linter. Not attached in vignettes.
 ```
 
-![A 4-panel plot for glmnet, rpart, and an ensemble. The ensemble has
-the highest ROC and is slighly better than the glmnet. The rpart model
-is bad. The glmnet has the highest weight, and the residuals look
-biased.](Version-4.0-New-Features_files/figure-html/unnamed-chunk-6-1.png)
+![A 4-panel plot for an ensemble, rf, and rpart: their accuracy, the
+residuals of the ensemble, the weights of the models, and how much the
+models
+disagree.](Version-4.0-New-Features_files/figure-html/unnamed-chunk-6-1.png)
 
 ## Improved Default trainControl
 
@@ -325,7 +324,7 @@ knitr::kable(preds, format = "markdown")
 ## Permutation Importance
 
 Permutation importance is now the default method for variable importance
-in caretLists and caretStacks:
+in caretStacks:
 
 ``` r
 

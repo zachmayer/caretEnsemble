@@ -114,6 +114,12 @@ release changes results. Refit your saved stacks to get every fix.
   now works with `method = "none"` in the training control, instead of
   stopping.
 
+### Improvements
+
+- `Suggests` no longer lists 13 developer tools, so
+  `install.packages("caretEnsemble", dependencies = TRUE)` installs
+  about 50 packages fewer.
+
 ## caretEnsemble 4.0.2
 
 CRAN release: 2026-07-01

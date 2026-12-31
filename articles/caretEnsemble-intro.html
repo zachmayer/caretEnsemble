@@ -68,7 +68,7 @@
                         <h4 data-toc-skip class="author">Zach
 Deane-Mayer</h4>
             
-            <h4 data-toc-skip class="date">2026-12-30</h4>
+            <h4 data-toc-skip class="date">2026-12-31</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/zachmayer/caretEnsemble/blob/main/vignettes/caretEnsemble-intro.Rmd" class="external-link"><code>vignettes/caretEnsemble-intro.Rmd</code></a></small>
       <div class="d-none name"><code>caretEnsemble-intro.Rmd</code></div>
@@ -86,8 +86,8 @@ before trying out <code>caretEnsemble</code>.</p>
 to build lists of caret models on the same training data, with the same
 re-sampling parameters. <code>caretEnsemble</code> and
 <code>caretStack</code> are used to create ensemble models from such
-lists of caret models. <code>caretEnsemble</code> uses a glm to create a
-simple linear blend of models and <code>caretStack</code> uses a caret
+lists of caret models. <code>caretEnsemble</code> finds a simple
+weighted blend of the models, and <code>caretStack</code> uses a caret
 model to combine the outputs from several component caret models.</p>
 <div class="section level2">
 <h2 id="caretlist">caretList<a class="anchor" aria-label="anchor" href="#caretlist"></a>
@@ -97,20 +97,18 @@ different caret models, with the same resampling parameters, to the same
 dataset. It returns a convenient <code>list</code> of caret objects
 which can later be passed to <code>caretEnsemble</code> and
 <code>caretStack</code>. <code>caretList</code> has almost exactly the
-same arguments as <code>train</code> (from the caret package), with the
-exception that the <code>trControl</code> argument comes last. It can
+same arguments as <code>train</code> (from the caret package). It can
 handle both the formula interface and the explicit <code>x</code>,
 <code>y</code> interface to train. As in caret, the formula interface
 introduces some overhead and the <code>x</code>, <code>y</code>
 interface is preferred.</p>
-<p><code>caretEnsemble</code> has 2 arguments that can be used to
-specify which models to fit: <code>methodList</code> and
-<code>tuneList</code>. <code>methodList</code> is a simple character
-vector of methods that will be fit with the default <code>train</code>
-parameters, while <code>tuneList</code> can be used to customize the
-call to each component model and will be discussed in more detail later.
-First, lets build an example dataset (adapted from the caret
-vignette):</p>
+<p><code>caretList</code> has 2 arguments that can be used to specify
+which models to fit: <code>methodList</code> and <code>tuneList</code>.
+<code>methodList</code> is a simple character vector of methods that
+will be fit with the default <code>train</code> parameters, while
+<code>tuneList</code> can be used to customize the call to each
+component model and will be discussed in more detail later. First, lets
+build an example dataset (adapted from the caret vignette):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">Sonar</span>, package <span class="op">=</span> <span class="st">"mlbench"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">107L</span><span class="op">)</span></span>
@@ -199,13 +197,10 @@ functions (e.g. <code>trace=FALSE</code> for <code>nnet</code>):</p>
 <span><span class="co">#&gt; 3:         nn    ROC 0.8746849 0.04153548</span></span>
 <span><span class="co">#&gt; 4:     glmnet    ROC 0.8589216 0.03577354</span></span>
 <span><span class="co">#&gt; 5:      rpart    ROC 0.7144048 0.12164189</span></span></code></pre></div>
-<p>Finally, you should note that <code>caretList</code> does not support
-custom caret models. Fitting those models are beyond the scope of this
-vignette, but if you do so, you can manually add them to the model list
-(e.g. <code>model_list_big[["my_custom_model"]] &lt;- my_custom_model</code>).
-Just be sure to use the same re-sampling indexes in
-<code>trControl</code> as you use in the <code>caretList</code>
-models!</p>
+<p><code>caretList</code> also fits custom caret models. Give
+<code>caretModelSpec</code> the list that defines the model as its
+<code>method</code>. That list needs a <code>method</code> too: the
+model’s name.</p>
 </div>
 <div class="section level2">
 <h2 id="caretensemble">caretEnsemble<a class="anchor" aria-label="anchor" href="#caretensemble"></a>
@@ -217,9 +212,9 @@ models:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">lattice</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lattice/man/xyplot.html" class="external-link">xyplot</a></span><span class="op">(</span><span class="fu">caret</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/caret/man/resamples.html" class="external-link">resamples</a></span><span class="op">(</span><span class="va">model_list</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="caretEnsemble-intro_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="X/Y scatter plot of rpart vs glmnet AUCs on the Sonar dataset. The glmnet model is better for 4 out of 5 resamples." width="700"></p>
-<p>As you can see from this plot, these 2 models are uncorrelated, and
-the rpart model is occasionally anti-predictive, with a one re-sample
-showing AUC of 0.46.</p>
+<p>As you can see from this plot, the <code>glmnet</code> model is
+better for 4 out of 5 resamples, and the AUCs of these 2 models are only
+loosely correlated.</p>
 <p>We can confirm the 2 model”s correlation with the
 <code>modelCor</code> function from caret (caret has a lot of convenient
 functions for analyzing lists of models):</p>
@@ -228,9 +223,8 @@ functions for analyzing lists of models):</p>
 <span><span class="co">#&gt;           glmnet     rpart</span></span>
 <span><span class="co">#&gt; glmnet 1.0000000 0.5172171</span></span>
 <span><span class="co">#&gt; rpart  0.5172171 1.0000000</span></span></code></pre></div>
-<p>These 2 models make a good candidate for an ensemble: their
-predictions are fairly uncorrelated, but their overall accuracy is
-similar. We do a simple, linear greedy optimization on AUC using
+<p>These 2 models make a good candidate for an ensemble: their AUCs are
+only loosely correlated. We find a simple weighted blend of them using
 caretEnsemble:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">greedy_ensemble</span> <span class="op">&lt;-</span> <span class="fu">caretEnsemble</span><span class="fu">::</span><span class="fu"><a href="../reference/caretEnsemble.html">caretEnsemble</a></span><span class="op">(</span><span class="va">model_list</span><span class="op">)</span></span>
@@ -255,8 +249,8 @@ caretEnsemble:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">auc</span><span class="op">)</span></span>
 <span><span class="co">#&gt;            glmnet     rpart  ensemble</span></span>
 <span><span class="co">#&gt; M vs. R 0.8472222 0.7746914 0.8657407</span></span></code></pre></div>
-<p>The ensemble has an AUC on the training set resamples of 0.87 which
-is about 1.9% better than the best individual model.</p>
+<p>The ensemble has an AUC of 0.87 on the test set, and the best
+individual model has 0.85.</p>
 <p>Note that the levels for the Sonar Data are “M” and “R”, where M is
 level 1 and R is level 2. “M” stands for “metal cylinder” and “R” stands
 for rock. M is the positive class, so we exclude class 2L from our
@@ -296,8 +290,8 @@ predictions. You can set excluded_class_id = 0L</p>
 </tr>
 </tbody>
 </table>
-<p>We can also use varImp to extract the variable importances from each
-member of the ensemble, as well as the final ensemble model:</p>
+<p>We can also use <code>varImp</code> to see how much each model counts
+in the ensemble:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu">caret</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/caret/man/varImp.html" class="external-link">varImp</a></span><span class="op">(</span><span class="va">greedy_ensemble</span><span class="op">)</span>, <span class="fl">4L</span><span class="op">)</span>  <span class="co"># nolint: namespace_linter. Not attached in vignettes.</span></span>
 <span><span class="co">#&gt; glmnet_M glmnet_R  rpart_M  rpart_R </span></span>
@@ -318,9 +312,9 @@ member of the ensemble, as well as the final ensemble model:</p>
 <span><span class="co">#&gt;    glmnet     rpart </span></span>
 <span><span class="co">#&gt; 0.7154119 0.2845881</span></span></code></pre></div>
 <p>Note that <code>glm_ensemble$ens_model</code> is a regular caret
-object of class <code>train</code>. The glm-weighted model weights (glm
-vs rpart) and test-set AUCs are extremely similar to the caretEnsemble
-greedy optimization.</p>
+object of class <code>train</code>. The glm-weighted model weights
+(<code>glmnet</code> vs <code>rpart</code>) and test-set AUCs are
+extremely similar to the caretEnsemble greedy optimization.</p>
 <p>We can also use more sophisticated ensembles than simple linear
 weights, but these models are much more susceptible to over-fitting, and
 generally require large sets of resamples to train on (n=50 or higher

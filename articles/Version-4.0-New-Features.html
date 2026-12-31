@@ -68,7 +68,7 @@
                         <h4 data-toc-skip class="author">Zach
 Deane-Mayer</h4>
             
-            <h4 data-toc-skip class="date">2026-12-30</h4>
+            <h4 data-toc-skip class="date">2026-12-31</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/zachmayer/caretEnsemble/blob/main/vignettes/Version-4.0-New-Features.Rmd" class="external-link"><code>vignettes/Version-4.0-New-Features.Rmd</code></a></small>
       <div class="d-none name"><code>Version-4.0-New-Features.Rmd</code></div>
@@ -170,10 +170,10 @@ methods:</p>
 <span><span class="co">#&gt; 3:         rf Accuracy 0.9600000 0.02788867</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ens</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Version-4.0-New-Features_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="A dot and whisker plot of ROC for glmnet, rpart, and an ensemble. The ensemble has the highest ROC and is slighly better than the glmnet. The rpart model is bad." width="700"></p>
+<p><img src="Version-4.0-New-Features_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="A dot and whisker plot of the accuracy of an ensemble, rf, and rpart. The ensemble and the rf are equally good. The rpart model is worse." width="700"></p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/autoplot.html" class="external-link">autoplot</a></span><span class="op">(</span><span class="va">ens</span><span class="op">)</span>  <span class="co"># nolint: namespace_linter. Not attached in vignettes.</span></span></code></pre></div>
-<p><img src="Version-4.0-New-Features_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="A 4-panel plot for glmnet, rpart, and an ensemble. The ensemble has the highest ROC and is slighly better than the glmnet. The rpart model is bad. The glmnet has the highest weight, and the residuals look biased." width="700"></p>
+<p><img src="Version-4.0-New-Features_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="A 4-panel plot for an ensemble, rf, and rpart: their accuracy, the residuals of the ensemble, the weights of the models, and how much the models disagree." width="700"></p>
 </div>
 <div class="section level2">
 <h2 id="improved-default-traincontrol">Improved Default trainControl<a class="anchor" aria-label="anchor" href="#improved-default-traincontrol"></a>
@@ -396,7 +396,7 @@ trained on different datasets:</p>
 <h2 id="permutation-importance">Permutation Importance<a class="anchor" aria-label="anchor" href="#permutation-importance"></a>
 </h2>
 <p>Permutation importance is now the default method for variable
-importance in caretLists and caretStacks:</p>
+importance in caretStacks:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">importance</span> <span class="op">&lt;-</span> <span class="fu">caret</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/caret/man/varImp.html" class="external-link">varImp</a></span><span class="op">(</span><span class="va">transfer_ens</span><span class="op">)</span>  <span class="co"># nolint: namespace_linter. Not attached in vignettes.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">importance</span>, <span class="fl">2L</span><span class="op">)</span><span class="op">)</span></span>
