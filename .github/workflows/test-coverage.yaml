@@ -35,7 +35,7 @@ jobs:
         run: make cobertura.xml
 
       - name: Upload test results to codecov
-        uses: codecov/codecov-action@v7.1.1
+        uses: codecov/codecov-action@v7.2.0
         with:
           fail_ci_if_error: true
           files: ${{ runner.temp }}/cobertura.xml
