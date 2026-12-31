@@ -14,8 +14,7 @@ caretList(
   tuneList = NULL,
   metric = NULL,
   continue_on_fail = FALSE,
-  trim = TRUE,
-  aggregate_resamples = TRUE
+  trim = TRUE
 )
 ```
 
@@ -63,10 +62,6 @@ caretList(
 
   logical should the train models be trimmed to save memory and speed up
   stacking
-
-- aggregate_resamples:
-
-  logical, whether to aggregate stacked predictions. Default is TRUE.
 
 ## Value
 

@@ -17,7 +17,6 @@ predict(
   excluded_class_id = 0L,
   return_class_only = FALSE,
   verbose = FALSE,
-  aggregate_resamples = TRUE,
   ...
 )
 ```
@@ -70,10 +69,6 @@ predict(
 - verbose:
 
   a logical indicating whether to print progress
-
-- aggregate_resamples:
-
-  logical, whether to aggregate resamples by keys. Default is TRUE.
 
 - ...:
 

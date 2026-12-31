@@ -21,6 +21,15 @@ release changes results. Refit your saved stacks to get every fix.
   now stops if you pass case `weights`. It used to ignore them.
   [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
   accepts weights if its model does.
+- The option `aggregate_resamples` is gone from
+  [`caretList()`](http://zachmayer.github.io/caretEnsemble/reference/caretList.md),
+  [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
+  and [`predict()`](https://rdrr.io/r/stats/predict.html). If resampling
+  scored a row more than once, the stack and
+  [`predict()`](https://rdrr.io/r/stats/predict.html) always use the
+  mean of its predictions, as they did by default. Remove the option
+  from your code: [`predict()`](https://rdrr.io/r/stats/predict.html)
+  and some models ignore it now, others stop.
 - [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
   now stops if its model is a classifier that gives no class
   probabilities. [`predict()`](https://rdrr.io/r/stats/predict.html) on
@@ -102,10 +111,6 @@ release changes results. Refit your saved stacks to get every fix.
   `training_data`. After `LGOCV`, `"timeslice"` or a small bootstrap, it
   took other rows. Its panel “Model Disagreement” now shows the median
   fitted value of the models, instead of the first model’s.
-- [`caretStack()`](http://zachmayer.github.io/caretEnsemble/reference/caretStack.md)
-  with `aggregate_resamples = FALSE` now works after repeated CV and the
-  bootstrap, instead of stopping. By default, all predictions of a row
-  stay in one fold.
 - [`wtd.sd()`](http://zachmayer.github.io/caretEnsemble/reference/wtd.sd.md)
   with `na.rm = TRUE` no longer counts the weights of missing values.
 - [`predict()`](https://rdrr.io/r/stats/predict.html) now works for a

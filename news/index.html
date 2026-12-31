@@ -52,6 +52,7 @@
 <code><a href="../reference/caretStack.html">caretStack()</a></code> and <code><a href="../reference/caretEnsemble.html">caretEnsemble()</a></code> now stop if the models were scored on different rows, and so does <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> for a <code>caretList</code> without <code>newdata</code>. That can happen if you train them one by one, e.g. with <code>LGOCV</code>. Scripts that used to run may stop here: their results were wrong. Train the models together with <code><a href="../reference/caretList.html">caretList()</a></code>, or give each the same <code>trainControl(index = ...)</code>.</li>
 <li>
 <code><a href="../reference/caretEnsemble.html">caretEnsemble()</a></code> now stops if you pass case <code>weights</code>. It used to ignore them. <code><a href="../reference/caretStack.html">caretStack()</a></code> accepts weights if its model does.</li>
+<li>The option <code>aggregate_resamples</code> is gone from <code><a href="../reference/caretList.html">caretList()</a></code>, <code><a href="../reference/caretStack.html">caretStack()</a></code> and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>. If resampling scored a row more than once, the stack and <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> always use the mean of its predictions, as they did by default. Remove the option from your code: <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> and some models ignore it now, others stop.</li>
 <li>
 <code><a href="../reference/caretStack.html">caretStack()</a></code> now stops if its model is a classifier that gives no class probabilities. <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> on such a stack already stopped.</li>
 <li>
@@ -82,8 +83,6 @@
 <li>Without <code>newdata</code>, <code>predict(se = TRUE)</code> could give a prediction the bounds of another row, for example if the stack’s own <code>trControl</code> was <code>LGOCV</code>. This is fixed, but a stack trained on <code>new_X</code>, or saved by an earlier version, now needs <code>newdata</code>. <code>predict(se = TRUE)</code> also stops if the models don’t predict the outcome of the stack.</li>
 <li>
 <code>autoplot()</code> now plots each residual against its own row of <code>training_data</code>. After <code>LGOCV</code>, <code>"timeslice"</code> or a small bootstrap, it took other rows. Its panel “Model Disagreement” now shows the median fitted value of the models, instead of the first model’s.</li>
-<li>
-<code><a href="../reference/caretStack.html">caretStack()</a></code> with <code>aggregate_resamples = FALSE</code> now works after repeated CV and the bootstrap, instead of stopping. By default, all predictions of a row stay in one fold.</li>
 <li>
 <code><a href="../reference/wtd.sd.html">wtd.sd()</a></code> with <code>na.rm = TRUE</code> no longer counts the weights of missing values.</li>
 <li>

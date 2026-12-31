@@ -5,7 +5,7 @@ Extract the best predictions from a train object.
 ## Usage
 
 ``` r
-extractBestPreds(x, aggregate_resamples = TRUE)
+extractBestPreds(x)
 ```
 
 ## Arguments
@@ -13,10 +13,6 @@ extractBestPreds(x, aggregate_resamples = TRUE)
 - x:
 
   a train object
-
-- aggregate_resamples:
-
-  logical, whether to aggregate resamples by keys. Default is TRUE.
 
 ## Value
 

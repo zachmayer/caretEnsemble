@@ -11,13 +11,7 @@ predicted class for classification models. - Always returns a
 ## Usage
 
 ``` r
-caretPredict(
-  object,
-  newdata = NULL,
-  excluded_class_id = 1L,
-  aggregate_resamples = TRUE,
-  ...
-)
+caretPredict(object, newdata = NULL, excluded_class_id = 1L, ...)
 ```
 
 ## Arguments
@@ -35,10 +29,6 @@ caretPredict(
 
   an integer indicating the class to exclude. If 0L, no class is
   excluded
-
-- aggregate_resamples:
-
-  logical, whether to aggregate resamples by keys. Default is TRUE.
 
 - ...:
 

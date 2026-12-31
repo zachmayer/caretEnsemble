@@ -11,13 +11,7 @@ Its an internal function for use with caretList.
 ## Usage
 
 ``` r
-caretTrain(
-  local_args,
-  global_args,
-  continue_on_fail = FALSE,
-  trim = TRUE,
-  aggregate_resamples = TRUE
-)
+caretTrain(local_args, global_args, continue_on_fail = FALSE, trim = TRUE)
 ```
 
 ## Arguments
@@ -41,11 +35,6 @@ caretTrain(
   A logical indicating whether to trim the output model. If \`TRUE\`,
   the function will remove some elements that are not needed from the
   output model.
-
-- aggregate_resamples:
-
-  A logical indicating whether to aggregate stacked predictions Default
-  is TRUE.
 
 ## Value
 

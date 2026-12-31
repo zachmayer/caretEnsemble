@@ -14,7 +14,6 @@ caretStack(
   trControl = NULL,
   excluded_class_id = 1L,
   original_features = NULL,
-  aggregate_resamples = TRUE,
   ...
 )
 ```
@@ -60,10 +59,6 @@ caretStack(
   added to the stacked predictions from the models to train the ensemble
   model.
 
-- aggregate_resamples:
-
-  logical, whether to aggregate resamples by keys. Default is TRUE.
-
 - ...:
 
   additional arguments to pass to the stacking model
@@ -76,10 +71,11 @@ S3 caretStack object
 
 Uses either transfer learning or stacking to stack models. Stacking
 needs models that were scored on the same held-out rows, with the same
-target values. The features, cross-validation strategies, and model
-types (class vs reg) may vary however. If your stack of models were
-scored on different rows, please provide new_X and new_y so the models
-can predict on a common set of data for stacking.
+target values. If a row was scored more than once, e.g. in repeated CV,
+its predictions are averaged. The features, cross-validation strategies,
+and model types (class vs reg) may vary however. If your stack of models
+were scored on different rows, please provide new_X and new_y so the
+models can predict on a common set of data for stacking.
 
 If your models were trained on different columns, you should use
 stacking.
