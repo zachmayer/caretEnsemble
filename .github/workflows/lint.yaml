@@ -27,7 +27,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2.14.1
         with:
-          extra-packages: any::lintr, any::spelling, any::devtools, local::.
+          extra-packages: any::lintr, any::cyclocomp, any::spelling, any::devtools, local::.
 
       - name: Lint
         run: make lint

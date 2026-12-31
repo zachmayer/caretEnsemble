@@ -195,6 +195,7 @@ testthat::test_that("greedyMSE works with 3-level factor response", {
   testthat::expect_is(pred, "factor")
   testthat::expect_identical(levels(pred), levels(y_factor))
   testthat::expect_gt(mean(pred == y_factor), 0.4) # 0.33 is random guessing
+  testthat::expect_equal(sum(caret::varImp(model)$Overall), 1.0, tolerance = 1e-6)
 })
 
 # Test varImp functionality
