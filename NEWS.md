@@ -5,6 +5,7 @@ Version 4.0.2 could give wrong results without a warning, so this release change
 ## Major Changes
 - `caretStack()` and `caretEnsemble()` now stop if the models were scored on different rows, and so does `predict()` for a `caretList` without `newdata`. That can happen if you train them one by one, e.g. with `LGOCV`. Scripts that used to run may stop here: their results were wrong. Train the models together with `caretList()`, or give each the same `trainControl(index = ...)`.
 - `caretEnsemble()` now stops if you pass case `weights`. It used to ignore them. `caretStack()` accepts weights if its model does.
+- The option `aggregate_resamples` is gone from `caretList()`, `caretStack()` and `predict()`. If resampling scored a row more than once, the stack gets the mean of its predictions, as it did by default. Remove the option from your code: some models ignore it now, others stop.
 - `caretStack()` now stops if its model is a classifier that gives no class probabilities. `predict()` on such a stack already stopped.
 - `caretList()` now draws one set of resamples for all models if `trControl` has no `index`. A refit with the same seed can give other numbers than before.
 - `summary()`, `plot()`, `autoplot()` and `extractMetric()` now label each model with its name in the `caretList` (e.g. the names given in `tuneList`), rather than its caret method (#443). Code that looks up `model_name` may need the new names.
@@ -22,7 +23,6 @@ Version 4.0.2 could give wrong results without a warning, so this release change
 - `predict(se = TRUE)` now gives a row the same bounds alone and in any batch. It weighs the models by their importance, which is now worked out once, when the stack is trained, instead of anew on each batch, so training takes longer, above all with many original features. `summary()`, and `varImp()` without `newdata`, show the same importance.
 - Without `newdata`, `predict(se = TRUE)` could give a prediction the bounds of another row, for example if the stack's own `trControl` was `LGOCV`. This is fixed, but a stack trained on `new_X`, or saved by an earlier version, now needs `newdata`. `predict(se = TRUE)` also stops if the models don't predict the outcome of the stack.
 - `autoplot()` now plots each residual against its own row of `training_data`. After `LGOCV`, `"timeslice"` or a small bootstrap, it took other rows. Its panel "Model Disagreement" now shows the median fitted value of the models, instead of the first model's.
-- `caretStack()` with `aggregate_resamples = FALSE` now works after repeated CV and the bootstrap, instead of stopping. By default, all predictions of a row stay in one fold.
 - `wtd.sd()` with `na.rm = TRUE` no longer counts the weights of missing values.
 - `predict()` now works for a `caretStack` with a single original feature, instead of stopping.
 - `caretList()` now works with `method = "none"` in the training control, instead of stopping.
