@@ -12,7 +12,6 @@ caretStack(
   trControl = NULL,
   excluded_class_id = 1L,
   original_features = NULL,
-  aggregate_resamples = TRUE,
   ...
 )
 }
@@ -37,8 +36,6 @@ If 0, will include all levels.}
 NULL to not include any features. These features will be added to the stacked predictions from the models to
 train the ensemble model.}
 
-\item{aggregate_resamples}{logical, whether to aggregate resamples by keys. Default is TRUE.}
-
 \item{...}{additional arguments to pass to the stacking model}
 }
 \value{
@@ -49,7 +46,8 @@ Stack several \code{\link[caret]{train}} models using a \code{\link[caret]{train
 }
 \details{
 Uses either transfer learning or stacking to stack models. Stacking needs models that were scored on
-the same held-out rows, with the same target values. The features, cross-validation strategies,
+the same held-out rows, with the same target values. If a row was scored more than once, e.g. in
+repeated CV, its predictions are averaged. The features, cross-validation strategies,
 and model types (class vs reg) may vary however. If your stack of models were scored on different
 rows, please provide new_X and new_y so the models can predict on a common set of data for stacking.
 

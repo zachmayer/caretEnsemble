@@ -18,7 +18,6 @@
 #' @param continue_on_fail logical, should a valid caretList be returned that
 #' excludes models that fail, default is FALSE
 #' @param trim logical should the train models be trimmed to save memory and speed up stacking
-#' @param aggregate_resamples logical, whether to aggregate stacked predictions. Default is TRUE.
 #' @return A list of \code{\link[caret]{train}} objects. If the model fails to build,
 #' it is dropped from the list.
 #' @export
@@ -38,8 +37,7 @@ caretList <- function(
   tuneList = NULL,
   metric = NULL,
   continue_on_fail = FALSE,
-  trim = TRUE,
-  aggregate_resamples = TRUE) {
+  trim = TRUE) {
   # Checks
   if (is.null(tuneList) && is.null(methodList)) {
     stop("Please either define a methodList or tuneList", call. = FALSE)
@@ -88,8 +86,7 @@ caretList <- function(
     caretTrain,
     global_args = global_args,
     continue_on_fail = continue_on_fail,
-    trim = trim,
-    aggregate_resamples = aggregate_resamples
+    trim = trim
   )
   names(modelList) <- names(tuneList)
   nulls <- vapply(modelList, is.null, logical(1L))
@@ -111,7 +108,6 @@ caretList <- function(
 #' @param verbose Logical. If FALSE no progress bar is printed if TRUE a progress
 #' bar is shown. Default FALSE.
 #' @param excluded_class_id Integer. The class id to drop when predicting for multiclass
-#' @param aggregate_resamples logical, whether to aggregate resamples by keys. Default is TRUE.
 #' @param ... Other arguments to pass to \code{\link[caret]{predict.train}}
 #' @method predict caretList
 #' @export
@@ -120,7 +116,6 @@ predict.caretList <- function(
   newdata = NULL,
   verbose = FALSE,
   excluded_class_id = 1L,
-  aggregate_resamples = TRUE,
   ...) {
   stopifnot(methods::is(object, "caretList"))
 
@@ -139,7 +134,6 @@ predict.caretList <- function(
     caretPredict,
     newdata = newdata,
     excluded_class_id = excluded_class_id,
-    aggregate_resamples = aggregate_resamples,
     ...
   )
   stopifnot(
@@ -156,7 +150,7 @@ predict.caretList <- function(
   # caretPredict will make sure the rows are sorted by the original row order
   # If you want to ensemble models that were trained on different rows of data, use
   # newdata to predict on a common dataset so they can be ensembles.
-  if (is.null(newdata)) check_same_rows(object, aggregate_resamples)
+  if (is.null(newdata)) check_same_rows(object)
 
   # Name the predictions
   for (i in seq_along(preds)) {

@@ -3,7 +3,8 @@
 #' @description Stack several \code{\link[caret]{train}} models using a \code{\link[caret]{train}} model.
 #'
 #' @details Uses either transfer learning or stacking to stack models. Stacking needs models that were scored on
-#' the same held-out rows, with the same target values. The features, cross-validation strategies,
+#' the same held-out rows, with the same target values. If a row was scored more than once, e.g. in
+#' repeated CV, its predictions are averaged. The features, cross-validation strategies,
 #' and model types (class vs reg) may vary however. If your stack of models were scored on different
 #' rows, please provide new_X and new_y so the models can predict on a common set of data for stacking.
 #'
@@ -26,7 +27,6 @@
 #' @param original_features a character vector of the names of the original features to include in the stack or
 #' NULL to not include any features. These features will be added to the stacked predictions from the models to
 #' train the ensemble model.
-#' @param aggregate_resamples logical, whether to aggregate resamples by keys. Default is TRUE.
 #' @param ... additional arguments to pass to the stacking model
 #' @return S3 caretStack object
 #' @references Caruana, R., Niculescu-Mizil, A., Crew, G., & Ksikes, A. (2004).
@@ -48,7 +48,6 @@ caretStack <- function(
   trControl = NULL,
   excluded_class_id = 1L,
   original_features = NULL,
-  aggregate_resamples = TRUE,
   ...) {
   # Check all.models
   if (!methods::is(all.models, "caretList")) {
@@ -75,14 +74,11 @@ caretStack <- function(
   # Validators
   excluded_class_id <- validateExcludedClass(excluded_class_id)
 
-  rows <- if (is.null(new_X)) check_same_rows(all.models, aggregate_resamples) else seq_along(new_y)
-
   # Predict for each model. If new_X is NULL, will return stacked predictions
   preds <- predict.caretList(
     all.models,
     newdata = new_X,
-    excluded_class_id = excluded_class_id,
-    aggregate_resamples = aggregate_resamples
+    excluded_class_id = excluded_class_id
   )
 
   # Add original features to the stack if requested
@@ -92,8 +88,11 @@ caretStack <- function(
 
   # Choose the target
   obs <- new_y
+  rows <- NULL
   if (is.null(obs)) {
-    obs <- extractBestPreds(all.models[[1L]], aggregate_resamples)[["obs"]]
+    scored <- extractBestPreds(all.models[[1L]]) # All models were scored on the same rows
+    obs <- scored[["obs"]]
+    rows <- scored[["rowIndex"]]
   }
   stopifnot(nrow(preds) == length(obs))
 
@@ -103,10 +102,8 @@ caretStack <- function(
   if (is.null(metric)) {
     metric <- defaultMetric(is_class = is_class, is_binary = is_binary)
   }
-  if (is.null(trControl)) { # A row that was scored several times stays in one fold
-    first <- !duplicated(rows)
-    trControl <- defaultControl(obs[first], is_class = is_class, is_binary = is_binary)
-    trControl$index <- lapply(trControl$index, function(fold) which(rows %in% rows[first][fold]))
+  if (is.null(trControl)) {
+    trControl <- defaultControl(obs, is_class = is_class, is_binary = is_binary)
   }
 
   # Train the model
@@ -124,8 +121,7 @@ caretStack <- function(
     ),
     excluded_class_id = excluded_class_id,
     original_features = original_features,
-    rows = rows, # the row of the training data behind each row of the stack
-    aggregate_resamples = aggregate_resamples[is.null(new_X)] # empty if its rows aren't its models' rows
+    rows = rows # the rows of the training data that it was trained on, or NULL for new_X
   )
   class(out) <- "caretStack"
   out
@@ -152,7 +148,6 @@ caretStack <- function(
 #' the output of the model, you should have that process consume probabilities for each class.
 #' This will make it easier to change prediction probability thresholds if needed in the future.
 #' @param verbose a logical indicating whether to print progress
-#' @param aggregate_resamples logical, whether to aggregate resamples by keys. Default is TRUE.
 #' @param ... arguments to pass to \code{\link[caret]{predict.train}} for the ensemble model.
 #' Do not specify type here. For classification, type will always be prob, and for regression, type will always be raw.
 #' @return a data.table of predictions
@@ -177,7 +172,6 @@ predict.caretStack <- function(
   excluded_class_id = 0L,
   return_class_only = FALSE,
   verbose = FALSE,
-  aggregate_resamples = TRUE,
   ...) {
   # Check the object
   check_caretStack(object)
@@ -206,8 +200,7 @@ predict.caretStack <- function(
       object$models,
       newdata = newdata,
       verbose = verbose,
-      excluded_class_id = object[["excluded_class_id"]],
-      aggregate_resamples = aggregate_resamples
+      excluded_class_id = object[["excluded_class_id"]]
     )
     if (!is.null(object$original_features)) {
       newdata <- data.table::as.data.table(newdata)
@@ -223,7 +216,6 @@ predict.caretStack <- function(
     object$ens_model,
     newdata = if (!is.null(newdata)) sub_model_preds,
     excluded_class_id = excluded_class_id,
-    aggregate_resamples = aggregate_resamples,
     ...
   )
 
@@ -233,7 +225,7 @@ predict.caretStack <- function(
   # ELSE, data.table of predictions
   if (se) {
     imp_data <- if (is.null(object$importance)) newdata # A stack saved by an earlier version
-    std_error <- model_spread(object, varImp(object, imp_data), newdata, names(meta_preds), aggregate_resamples)
+    std_error <- model_spread(object, varImp(object, imp_data), newdata, names(meta_preds))
     std_error <- drop(stats::qnorm((1.0 + level) / 2.0) * std_error)
     meta_preds <- if (ncol(meta_preds) == 1L) meta_preds[[1L]] else meta_preds
     out <- data.table::data.table(
@@ -341,14 +333,14 @@ wtd.sd <- function(x, w, na.rm = FALSE) {
 
 # How much the models disagree about each outcome, which is a class, or "pred" for regression: the standard deviation
 # of what they predict for it, weighted by their importance in the stack. One column per outcome.
-model_spread <- function(object, imp, newdata, outcomes, aggregate_resamples) {
+model_spread <- function(object, imp, newdata, outcomes) {
   if (is.null(newdata)) {
-    if (length(object$aggregate_resamples) == 0L) {
+    if (is.null(object$rows)) {
       stop("Please provide newdata: otherwise the bounds may belong to other rows than the predictions.", call. = FALSE)
     }
     # The rows that the stack's own resampling scored
-    rows <- extractBestPreds(object$ens_model, aggregate_resamples)[["rowIndex"]]
-    preds <- lapply(object$models, function(x) caretPredict(x, NULL, 0L, object$aggregate_resamples)[rows])
+    rows <- extractBestPreds(object$ens_model)[["rowIndex"]]
+    preds <- lapply(object$models, function(x) caretPredict(x, excluded_class_id = 0L)[rows])
   } else {
     preds <- lapply(object$models, caretPredict, data.table::as.data.table(newdata), excluded_class_id = 0L)
   }
@@ -582,7 +574,7 @@ stackedTrainResiduals <- function(object, show_class_id = 2L) {
 autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show_class_id = 2L, ...) {
   stopifnot(methods::is(object, "caretStack"))
   ensemble_data <- stackedTrainResiduals(object$ens_model, show_class_id = show_class_id)
-  if (!is.null(object$rows)) { # Stacks saved by an earlier version don't have them
+  if (!is.null(object$rows)) {
     data.table::set(ensemble_data, j = "rowIndex", value = object$rows[ensemble_data[["rowIndex"]]])
   }
 
@@ -668,10 +660,9 @@ autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show
   out
 }
 
-# Stacked predictions are paired with the outcomes by position, so all models need the same rows. Returns these rows.
-check_same_rows <- function(models, aggregate_resamples) {
-  rows <- lapply(models, function(x) extractBestPreds(x, aggregate_resamples = FALSE)[["rowIndex"]])
-  if (aggregate_resamples) rows <- lapply(rows, unique)
+# Stacked predictions are paired with the outcomes by position, so all models need the same rows.
+check_same_rows <- function(models) {
+  rows <- lapply(models, function(x) extractBestPreds(x)[["rowIndex"]])
   same_rows <- vapply(rows, function(x) length(x) == length(rows[[1L]]) && all(x == rows[[1L]]), logical(1L))
   if (!all(same_rows)) {
     stop(
@@ -680,5 +671,4 @@ check_same_rows <- function(models, aggregate_resamples) {
       call. = FALSE
     )
   }
-  rows[[1L]]
 }

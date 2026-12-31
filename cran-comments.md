@@ -14,10 +14,11 @@ We ran R CMD check on all 4 reverse dependencies on CRAN with this version: MFF,
 ## Changes
 This release fixes errors in resampling, stacking and prediction. Several of them gave wrong results without a warning, so results change for some users.
 
-Five calls that used to run now stop:
+Six calls that used to run now stop:
 
  * `caretStack()`, `caretEnsemble()` and `predict()` on a `caretList` without new data, if the models were scored on different rows. The result was wrong.
  * `predict()`, if the new data lacks a column that a model was trained on. Some models gave wrong predictions.
  * `caretEnsemble()`, if it is given case weights. It ignored them.
  * `caretStack()`, if its model is a classifier without class probabilities. `predict()` on such a stack already stopped.
+ * `caretList()` and `caretStack()` with the argument `aggregate_resamples`, for some models. The argument is gone. In 4.0.2, stacks stopped if `FALSE` gave them several predictions per row.
  * `predict(se = TRUE)` on a stack, if its bounds would belong to other rows or another outcome than its predictions.

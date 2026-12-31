@@ -475,62 +475,6 @@ testthat::test_that("repeated CV gives one prediction per row: the mean of its r
   testthat::expect_equal(caretPredict(model)$pred, as.vector(repeats), tolerance = 1e-6)
 })
 
-testthat::test_that("caretList handles aggregate_resamples correctly", {
-  set.seed(42L)
-
-  xvars <- colnames(iris)[2L:5L]
-  yvar <- colnames(iris)[1L]
-
-  repeats <- 5L
-
-  models_agg <- caretList(
-    x = iris[, xvars],
-    y = iris[, yvar],
-    methodList = c("glm", "lm"),
-    trControl = caret::trainControl(method = "repeatedcv", number = 5L, repeats = repeats),
-    aggregate_resamples = TRUE
-  )
-
-  models_no_agg <- caretList(
-    x = iris[, xvars],
-    y = iris[, yvar],
-    methodList = c("glm", "lm"),
-    trControl = caret::trainControl(method = "repeatedcv", number = 5L, repeats = repeats),
-    aggregate_resamples = FALSE
-  )
-
-  # Test stacked predictionswith aggregate_resamples = TRUE
-  pred_agg <- predict(models_agg, aggregate_resamples = TRUE)
-  pred_no_agg <- predict(models_no_agg, aggregate_resamples = FALSE)
-
-  # Aggregated stacked predictions should have the same number of rows as the input data:
-  testthat::expect_identical(nrow(pred_agg), nrow(iris))
-
-  # Non-aggregated stacked predictions should input rows X repeats rows
-  testthat::expect_identical(nrow(pred_no_agg), nrow(iris) * repeats)
-
-  # Both stacks should have one column per model
-  testthat::expect_identical(ncol(pred_agg), 2L)
-  testthat::expect_identical(ncol(pred_no_agg), 2L)
-})
-
-testthat::test_that("caretStack keeps one outcome per unaggregated prediction", {
-  set.seed(42L)
-  y <- iris$Petal.Width
-  models <- caretList(
-    iris[1L:3L], y, methodList = "lm", aggregate_resamples = FALSE,
-    trControl = caret::trainControl(method = "repeatedcv", number = 3L, repeats = 2L)
-  )
-  stack <- caretStack(models, method = "lm", aggregate_resamples = FALSE)
-  testthat::expect_identical(extractBestPreds(stack$ens_model)$obs, rep(y, each = 2L))
-
-  # Both predictions of a row are in the same fold: no fold is scored on rows it was trained on
-  rows <- rep(seq_along(y), each = 2L)
-  for (fold in stack$ens_model$control$index) {
-    testthat::expect_length(intersect(rows[fold], rows[-fold]), 0L)
-  }
-})
-
 testthat::test_that("prediction keeps the name of a single original feature", {
   set.seed(42L)
   x <- iris[1L:3L]

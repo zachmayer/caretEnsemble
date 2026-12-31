@@ -11,8 +11,7 @@ caretList(
   tuneList = NULL,
   metric = NULL,
   continue_on_fail = FALSE,
-  trim = TRUE,
-  aggregate_resamples = TRUE
+  trim = TRUE
 )
 }
 \arguments{
@@ -37,8 +36,6 @@ specification of model-specific parameters (e.g. passing trace=FALSE to nnet)}
 excludes models that fail, default is FALSE}
 
 \item{trim}{logical should the train models be trimmed to save memory and speed up stacking}
-
-\item{aggregate_resamples}{logical, whether to aggregate stacked predictions. Default is TRUE.}
 }
 \value{
 A list of \code{\link[caret]{train}} objects. If the model fails to build,
