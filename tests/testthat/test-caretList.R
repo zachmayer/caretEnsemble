@@ -394,7 +394,8 @@ testthat::test_that("formula folds use the rows retained for training", {
     Petal.Width ~ ., dat, methodList = "lm", na.action = "na.pass",
     preProcess = "medianImpute", trim = FALSE
   )
-  testthat::expect_setequal(unlist(models$lm$control$index), seq_len(nrow(dat)))
+  scored <- unlist(models$lm$control$indexOut, use.names = FALSE)
+  testthat::expect_identical(sort(scored), seq_len(nrow(dat))) # Each row is held out once
   subset_fit <- caretList(Petal.Width ~ ., dat, subset = 1L:100L, na.action = stats::na.omit, methodList = "lm")
   testthat::expect_identical(subset_fit$lm$pred$obs, dat$Petal.Width[9L:100L])
 })

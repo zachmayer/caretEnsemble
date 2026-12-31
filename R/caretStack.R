@@ -661,7 +661,7 @@ autoplot.caretStack <- function(object, training_data = NULL, xvars = NULL, show
 
 # Stacked predictions are paired with the outcomes by position, so all models need the same rows.
 check_same_rows <- function(models) {
-  rows <- lapply(models, function(x) sort(unique(x[["pred"]][["rowIndex"]])))
+  rows <- lapply(models, function(x) extractBestPreds(x)[["rowIndex"]])
   same_rows <- vapply(rows, function(x) length(x) == length(rows[[1L]]) && all(x == rows[[1L]]), logical(1L))
   if (!all(same_rows)) {
     stop(

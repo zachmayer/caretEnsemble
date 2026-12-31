@@ -20,5 +20,5 @@ Six calls that used to run now stop:
  * `predict()`, if the new data lacks a column that a model was trained on. Some models gave wrong predictions.
  * `caretEnsemble()`, if it is given case weights. It ignored them.
  * `caretStack()`, if its model is a classifier without class probabilities. `predict()` on such a stack already stopped.
- * `caretList()` and `caretStack()` with the argument `aggregate_resamples`, for some models. The argument is gone. In 4.0.2, `FALSE` changed nothing after plain CV, and with several predictions per row the stack stopped.
+ * `caretList()` and `caretStack()` with the argument `aggregate_resamples`, for some models. The argument is gone. In 4.0.2, stacks stopped if `FALSE` gave them several predictions per row.
  * `predict(se = TRUE)` on a stack, if its bounds would belong to other rows or another outcome than its predictions.
