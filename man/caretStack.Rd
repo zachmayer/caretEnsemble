@@ -46,7 +46,8 @@ Stack several \code{\link[caret]{train}} models using a \code{\link[caret]{train
 }
 \details{
 Uses either transfer learning or stacking to stack models. Stacking needs models that were scored on
-the same held-out rows, with the same target values. The features, cross-validation strategies,
+the same held-out rows, with the same target values. If a row was scored more than once, e.g. in
+repeated CV, its predictions are averaged. The features, cross-validation strategies,
 and model types (class vs reg) may vary however. If your stack of models were scored on different
 rows, please provide new_X and new_y so the models can predict on a common set of data for stacking.
 

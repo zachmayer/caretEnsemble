@@ -5,7 +5,7 @@ Version 4.0.2 could give wrong results without a warning, so this release change
 ## Major Changes
 - `caretStack()` and `caretEnsemble()` now stop if the models were scored on different rows, and so does `predict()` for a `caretList` without `newdata`. That can happen if you train them one by one, e.g. with `LGOCV`. Scripts that used to run may stop here: their results were wrong. Train the models together with `caretList()`, or give each the same `trainControl(index = ...)`.
 - `caretEnsemble()` now stops if you pass case `weights`. It used to ignore them. `caretStack()` accepts weights if its model does.
-- The option `aggregate_resamples` is gone from `caretList()`, `caretStack()` and `predict()`. If resampling scored a row more than once, the stack and `predict()` always use the mean of its predictions, as they did by default. Remove the option from your code: some models ignore it now, others stop.
+- The option `aggregate_resamples` is gone from `caretList()`, `caretStack()` and `predict()`. If resampling scored a row more than once, the stack and `predict()` always use the mean of its predictions, as they did by default. Remove the option from your code: `predict()` and some models ignore it now, others stop.
 - `caretStack()` now stops if its model is a classifier that gives no class probabilities. `predict()` on such a stack already stopped.
 - `caretList()` now draws one set of resamples for all models if `trControl` has no `index`. A refit with the same seed can give other numbers than before.
 - `summary()`, `plot()`, `autoplot()` and `extractMetric()` now label each model with its name in the `caretList` (e.g. the names given in `tuneList`), rather than its caret method (#443). Code that looks up `model_name` may need the new names.
